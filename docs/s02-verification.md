@@ -6,6 +6,9 @@
 Ветка — `task/s02-fastapi-health` на обновлённой `origin/main` после S01 / MR !1
 (merge-коммит `90bc559`).
 Карточка S02 переведена из Todo в In Progress через веб-интерфейс.
+После проверок ветка отправлена в GitLab, создан
+[MR !2](https://gitlab.com/pnipu4/kbju-ai-agent/-/merge_requests/2), карточка
+переведена из In Progress в Review. Проверка коллегой не заявляется.
 
 ## Реализовано
 
@@ -32,6 +35,10 @@ CORS читает список разрешённых адресов из окр
 ReDoc, схема ответа OpenAPI, разрешённый и посторонний origin, preflight,
 приоритет окружения над `.env`, чтение общего `.env.example`, отказ при
 некорректных типе/JSON `CORS_ORIGINS`.
+
+Установка `pip install -r requirements-dev.txt` выполнена успешно. Runtime-файл
+проверен через `pip install --dry-run --ignore-installed -r requirements.txt`:
+зависимости разрешаются без конфликта и без незакреплённых дополнительных пакетов.
 
 Дополнительно запущен реальный процесс:
 

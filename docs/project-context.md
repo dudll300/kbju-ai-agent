@@ -70,4 +70,6 @@ S01 отправлена в Review и влита в `main` через
 S02 реализована в `task/s02-fastapi-health` на обновлённой общей ветке:
 FastAPI, `/health`, OpenAPI, настройки окружения и CORS. Пройдены 14 тестов
 и проверка отдельного процесса Uvicorn; [результаты](s02-verification.md).
-S02 переведена в In Progress; доставку, Review и слияние следует сверять по GitLab.
+S02 отправлена в GitLab через
+[MR !2](https://gitlab.com/pnipu4/kbju-ai-agent/-/merge_requests/2),
+карточка прошла In Progress → Review. Фактическое слияние сверяется по GitLab.
