@@ -1,0 +1,132 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mxfile host="app.diagrams.net" agent="Codex" scale="1" border="0">
+  <diagram name="Компоненты NutriAI Tracker" id="architecture">
+    <mxGraphModel dx="2020" dy="1113" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1850" pageHeight="970" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="frame" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=16;spacingTop=12;strokeColor=#487397;fillColor=#F7FAFD;fontColor=#17334D;fontSize=24;strokeWidth=2;" value="NutriAI Tracker — разрабатываемая система" vertex="1">
+          <mxGeometry height="885" width="1535" x="25" y="35" as="geometry"/>
+        </mxCell>
+        <mxCell id="external" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=18;fontColor=#6B5C42;" value="ВНЕШНИЕ СЕРВИСЫ" vertex="1">
+          <mxGeometry height="40" width="245" x="1560" y="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="client" parent="1" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeWidth=2;spacing=9;fontSize=19;strokeColor=#416584;fillColor=#FFFFFF;" value="Веб-клиент&lt;br&gt;&lt;font style=&quot;font-size:14px;color:#5B6E7C&quot;&gt;React · TypeScript&lt;/font&gt;" vertex="1">
+          <mxGeometry height="108" width="250" x="30" y="340" as="geometry"/>
+        </mxCell>
+        <mxCell id="auth" parent="1" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeWidth=2;spacing=9;fontSize=19;strokeColor=#416584;fillColor=#FFFFFF;" value="Авторизация и профиль&lt;br&gt;&lt;font style=&quot;font-size:14px;color:#5B6E7C&quot;&gt;FastAPI · модуль&lt;/font&gt;" vertex="1">
+          <mxGeometry height="105" width="295" x="420" y="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="ABo3r1tJO5EbAq2dNwJU-1" edge="1" parent="1" source="diary" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.7;entryDx=0;entryDy=0;startArrow=classic;startFill=1;dashed=1;dashPattern=8 8;" target="storage">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ABo3r1tJO5EbAq2dNwJU-2" edge="1" parent="1" source="diary" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=8 8;" target="photo">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ABo3r1tJO5EbAq2dNwJU-3" connectable="0" parent="ABo3r1tJO5EbAq2dNwJU-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;данные для анализа&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.1667" y="-3" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="diary" parent="1" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeWidth=2;spacing=9;fontSize=19;strokeColor=#416584;fillColor=#FFFFFF;" value="Дневник&lt;br&gt;&lt;font style=&quot;font-size:14px;color:#5B6E7C&quot;&gt;FastAPI · модуль&lt;/font&gt;" vertex="1">
+          <mxGeometry height="105" width="295" x="420" y="315" as="geometry"/>
+        </mxCell>
+        <mxCell id="photo" parent="1" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeWidth=2;spacing=9;fontSize=19;strokeColor=#416584;fillColor=#FFFFFF;" value="Данные и&amp;nbsp;&lt;br&gt;задания анализа&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: rgb(91, 110, 124);&quot;&gt;FastAPI · модуль&lt;/font&gt;" vertex="1">
+          <mxGeometry height="105" width="295" x="420" y="480" as="geometry"/>
+        </mxCell>
+        <mxCell id="calc" parent="1" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeWidth=2;spacing=9;fontSize=19;strokeColor=#416584;fillColor=#FFFFFF;" value="Расчёт КБЖУ&lt;br&gt;&lt;font style=&quot;font-size:14px;color:#5B6E7C&quot;&gt;FastAPI · модуль&lt;/font&gt;" vertex="1">
+          <mxGeometry height="105" width="295" x="810" y="225" as="geometry"/>
+        </mxCell>
+        <mxCell id="analysis" parent="1" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeWidth=2;spacing=9;fontSize=19;strokeColor=#416584;fillColor=#FFFFFF;" value="Анализ питания&lt;br&gt;&lt;font style=&quot;font-size:14px;color:#5B6E7C&quot;&gt;Celery · обработчик&lt;/font&gt;" vertex="1">
+          <mxGeometry height="105" width="295" x="810" y="480" as="geometry"/>
+        </mxCell>
+        <mxCell id="storage" parent="1" style="whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeWidth=2;spacing=9;fontSize=19;strokeColor=#416584;fillColor=#FFFFFF;" value="Класс для работы с базой данных&amp;nbsp;&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: rgb(91, 110, 124);&quot;&gt;слой доступа&lt;/font&gt;" vertex="1">
+          <mxGeometry height="105" width="310" x="1190" y="315" as="geometry"/>
+        </mxCell>
+        <mxCell id="redis" parent="1" style="whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeWidth=2;spacing=9;fontSize=19;strokeColor=#416584;fillColor=#FFFFFF;" value="Redis&lt;br&gt;&lt;font style=&quot;font-size:14px;color:#5B6E7C&quot;&gt;брокер задач&lt;/font&gt;" vertex="1">
+          <mxGeometry height="95" width="295" x="810" y="735" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" parent="1" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=15;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeWidth=2;spacing=9;fontSize=19;strokeColor=#416584;fillColor=#FFFFFF;" value="PostgreSQL&lt;br&gt;&lt;font style=&quot;font-size:14px;color:#5B6E7C&quot;&gt;постоянные записи&lt;/font&gt;" vertex="1">
+          <mxGeometry height="95" width="290" x="1200" y="610" as="geometry"/>
+        </mxCell>
+        <mxCell id="provider" parent="1" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeWidth=2;spacing=9;fontSize=19;strokeColor=#9B7644;fillColor=#FFF8E9;" value="Внешний ИИ-сервис&lt;br&gt;&lt;font style=&quot;font-size:14px;color:#5B6E7C&quot;&gt;фото + текст&lt;/font&gt;" vertex="1">
+          <mxGeometry height="108" width="260" x="1630" y="480" as="geometry"/>
+        </mxCell>
+        <mxCell id="loginprovider" parent="1" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;strokeWidth=2;spacing=9;fontSize=19;strokeColor=#9B7644;fillColor=#FFF8E9;" value="Провайдер входа&lt;br&gt;&lt;font style=&quot;font-size:14px;color:#5B6E7C&quot;&gt;внешняя идентификация&lt;/font&gt;" vertex="1">
+          <mxGeometry height="108" width="260" x="1620" y="147" as="geometry"/>
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="client" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=2;strokeColor=#667F91;fontSize=15;fontColor=#223B4C;labelBackgroundColor=#FFFFFF;" target="auth" value="учётная запись">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="355" y="340.07"/>
+              <mxPoint x="355" y="202.07"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="client" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=2;strokeColor=#667F91;fontSize=15;fontColor=#223B4C;labelBackgroundColor=#FFFFFF;" target="diary" value="дневные данные">
+          <mxGeometry relative="1" x="-0.1585" y="-26" as="geometry">
+            <mxPoint x="-26" y="27" as="offset"/>
+            <Array as="points"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="diary" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=2;strokeColor=#667F91;fontSize=15;fontColor=#223B4C;labelBackgroundColor=#FFFFFF;" target="calc" value="итоги дня">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="photo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=2;strokeColor=#667F91;fontSize=15;fontColor=#223B4C;labelBackgroundColor=#FFFFFF;" target="redis" value="задание">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="755" y="545"/>
+              <mxPoint x="755" y="782"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="redis" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=2;strokeColor=#667F91;fontSize=15;fontColor=#223B4C;labelBackgroundColor=#FFFFFF;" target="analysis" value="выполнение">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="analysis" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=2;strokeColor=#667F91;fontSize=15;fontColor=#223B4C;labelBackgroundColor=#FFFFFF;startArrow=open;startFill=0;" target="provider" value="фото и контекст">
+          <mxGeometry relative="1" x="0.2784" y="24" as="geometry">
+            <mxPoint x="1" as="offset"/>
+            <Array as="points"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=2;strokeColor=#667F91;fontSize=15;fontColor=#223B4C;labelBackgroundColor=#FFFFFF;" target="loginprovider" value="подтверждение входа">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="770" y="182"/>
+              <mxPoint x="770" y="120"/>
+              <mxPoint x="1525" y="120"/>
+              <mxPoint x="1525" y="202"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="analysis" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=2;strokeColor=#667F91;fontSize=15;fontColor=#223B4C;labelBackgroundColor=#FFFFFF;" target="calc" value="оценки">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="calc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=2;strokeColor=#667F91;fontSize=15;fontColor=#223B4C;labelBackgroundColor=#FFFFFF;" target="storage" value="записи">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=2;strokeColor=#667F91;fontSize=15;fontColor=#223B4C;labelBackgroundColor=#FFFFFF;" target="storage" value="профиль">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1320" y="202"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="storage" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=2;strokeColor=#667F91;fontSize=15;fontColor=#223B4C;labelBackgroundColor=#FFFFFF;" target="db" value="SQL">
+          <mxGeometry relative="1" x="-0.4737" as="geometry">
+            <mxPoint y="1" as="offset"/>
+            <Array as="points"/>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
