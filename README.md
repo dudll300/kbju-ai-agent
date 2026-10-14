@@ -102,3 +102,13 @@ Copy-Item .env.example .env
 ещё не реализованы. Команды запуска и фактические адреса сервисов появятся
 в следующих задачах; полная инструкция — в S10. Результат локальной проверки:
 [проверка S01](docs/s01-verification.md).
+
+## API — S02
+
+Сервер FastAPI реализован: `GET /health` возвращает
+`{"status":"ok","service":"nutriai-api"}`. Документация API — `/docs`,
+`/redoc`, `/openapi.json`. Порядок установки Python 3.12+, запуска и проверки:
+[README backend](backend/README.md). Результаты: [проверка S02](docs/s02-verification.md).
+
+Frontend, подключения PostgreSQL/Redis, Celery и Compose относятся к следующим
+задачам спринта. `/health` пока проверяет только процесс API.
