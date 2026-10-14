@@ -1,0 +1,41 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #24352b;
+  background: #f5f7f1;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+.page { max-width: 800px; margin: 0 auto; padding: 40px 32px 24px; }
+.brand { display: flex; align-items: center; gap: 12px; font-size: 23px; font-weight: 700; letter-spacing: -0.7px; }
+.brand-light { font-weight: 400; }
+.brand-mark { display: grid; place-items: center; width: 38px; height: 38px; background: #315a40; color: white; border-radius: 12px 12px 12px 3px; font-size: 23px; }
+main { padding-top: 64px; }
+.eyebrow, .section-label { font-size: 12px; font-weight: 650; letter-spacing: 1.1px; text-transform: uppercase; color: #5d7160; }
+h1 { font-size: clamp(38px, 6vw, 60px); line-height: 1.08; letter-spacing: -2px; font-weight: 650; margin: 22px 0; }
+.intro { color: #647068; font-size: 17px; line-height: 1.7; margin: 0 0 36px; }
+.connection { padding: 28px; background: #fff; border: 1px solid #dde4d9; border-radius: 18px; }
+.section-label { margin: 0 0 20px; }
+h2 { display: flex; align-items: center; gap: 10px; font-size: 19px; letter-spacing: -0.3px; margin: 0; }
+.status-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #a6a97d; }
+.status-dot.ready { background: #3f8053; }
+.status-dot.error { background: #b95738; }
+.connection-message { color: #647068; line-height: 1.6; margin: 10px 0 22px; }
+button { font: inherit; font-size: 14px; font-weight: 600; padding: 12px 18px; border: 0; border-radius: 8px; color: #fff; background: #315a40; cursor: pointer; }
+button:hover:not(:disabled) { background: #244630; }
+button:disabled { background: #dce5d8; color: #596b59; cursor: wait; }
+button:focus-visible, summary:focus-visible { outline: 3px solid #91ad72; outline-offset: 4px; }
+details { margin: -2px 0 22px; }
+summary { cursor: pointer; width: fit-content; color: #506455; font-size: 13px; }
+pre { padding: 14px; border-radius: 8px; background: #f5f7f1; overflow-x: auto; font-size: 13px; }
+footer { margin-top: 36px; color: #6d786e; font-size: 12px; }
+footer span { margin: 0 9px; color: #abb4a7; }
+@media (max-width: 480px) {
+  .page { padding: 24px 20px; }
+  main { padding-top: 48px; }
+  .connection { padding: 22px; }
+  h2 { font-size: 17px; }
+  .intro { font-size: 16px; }
+}

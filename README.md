@@ -110,5 +110,12 @@ Copy-Item .env.example .env
 `/redoc`, `/openapi.json`. Порядок установки Python 3.12+, запуска и проверки:
 [README backend](backend/README.md). Результаты: [проверка S02](docs/s02-verification.md).
 
-Frontend, подключения PostgreSQL/Redis, Celery и Compose относятся к следующим
+Подключения PostgreSQL/Redis, Celery и Compose относятся к следующим
 задачам спринта. `/health` пока проверяет только процесс API.
+
+## Стартовая страница — S03
+
+Клиент React + TypeScript готов. Откройте `http://localhost:5173` после запуска
+frontend: страница проверяет `/health` и показывает ответ либо ошибку соединения.
+Установка Node.js 24+, команды запуска, сборки и тестов:
+[README frontend](frontend/README.md). Результаты: [проверка S03](docs/s03-verification.md).
