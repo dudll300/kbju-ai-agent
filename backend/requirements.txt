@@ -13,6 +13,7 @@ pydantic-core==2.50.1
 pydantic-settings==2.16.0
 pydantic==2.14.1
 python-dotenv==1.2.4
+redis==8.1.0
 sqlalchemy==2.1.4
 starlette==1.8.0
 typing-extensions==4.16.0
