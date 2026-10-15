@@ -1,5 +1,8 @@
 # Проверка S07 — 15.10.2026
 
+Этот отчёт фиксирует подготовку до установки Docker. Позднейший реальный
+прогон: [Docker-проверка 15.10.2026](docker-verification.md).
+
 Источник: [GitLab #7](https://gitlab.com/pnipu4/kbju-ai-agent/-/work_items/7).
 Ветка `task/s07-dockerfiles` от актуальной `main` (`f6c0d92`), дерево было чистым.
 Карточка сверена через API и веб-интерфейс, переведена Todo → In Progress.

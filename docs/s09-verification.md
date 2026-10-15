@@ -1,5 +1,8 @@
 # Проверка S09 — 15.10.2026
 
+Этот отчёт фиксирует подготовку до установки Docker. Позднейший реальный
+прогон: [Docker-проверка 15.10.2026](docker-verification.md).
+
 Источник: [GitLab #9](https://gitlab.com/pnipu4/kbju-ai-agent/-/work_items/9).
 Ветка `task/s09-stack-check` от `main` (`8c1b5df`), исходное дерево чистое.
 Карточка сверена через API и браузер, переведена Todo → In Progress.

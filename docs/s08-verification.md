@@ -1,5 +1,8 @@
 # Проверка S08 — 15.10.2026
 
+Этот отчёт фиксирует подготовку до установки Docker. Позднейший реальный
+прогон: [Docker-проверка 15.10.2026](docker-verification.md).
+
 Источник: [GitLab #8](https://gitlab.com/pnipu4/kbju-ai-agent/-/work_items/8).
 Ветка `task/s08-docker-compose` от актуальной `main` (`cb4d4ea`), исходное дерево чистое.
 Карточка сверена через API и браузер, переведена Todo → In Progress.

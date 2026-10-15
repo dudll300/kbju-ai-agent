@@ -1,0 +1,100 @@
+{
+  "started_at": "2026-10-15T16:59:45.592562+00:00",
+  "project": "nutriai-s09-855a669e100f",
+  "probe_schema": "s09_probe_855a669e100f4e14b3159d6c5cfc8cfd",
+  "frontend_url": "http://localhost:15173",
+  "api_url": "http://localhost:18000",
+  "automated_checks": "passed",
+  "browser_check": "pending",
+  "another_participant_check": "pending",
+  "fresh_clone_check": "pending",
+  "steps": [
+    {
+      "name": "docker_engine",
+      "status": "passed"
+    },
+    {
+      "name": "env_file",
+      "status": "passed"
+    },
+    {
+      "name": "source_commit",
+      "status": "passed"
+    },
+    {
+      "name": "source_tracked_changes",
+      "status": "passed"
+    },
+    {
+      "name": "compose_config",
+      "status": "passed"
+    },
+    {
+      "name": "build_and_start",
+      "status": "passed"
+    },
+    {
+      "name": "before_restart:healthy",
+      "status": "passed"
+    },
+    {
+      "name": "before_restart:http_cors_frontend",
+      "status": "passed"
+    },
+    {
+      "name": "before_restart:check_database",
+      "status": "passed"
+    },
+    {
+      "name": "before_restart:check_redis",
+      "status": "passed"
+    },
+    {
+      "name": "before_restart:check_worker",
+      "status": "passed"
+    },
+    {
+      "name": "write_probe",
+      "status": "passed"
+    },
+    {
+      "name": "stop",
+      "status": "passed"
+    },
+    {
+      "name": "restart",
+      "status": "passed"
+    },
+    {
+      "name": "persisted_probe",
+      "status": "passed"
+    },
+    {
+      "name": "after_restart:healthy",
+      "status": "passed"
+    },
+    {
+      "name": "after_restart:http_cors_frontend",
+      "status": "passed"
+    },
+    {
+      "name": "after_restart:check_database",
+      "status": "passed"
+    },
+    {
+      "name": "after_restart:check_redis",
+      "status": "passed"
+    },
+    {
+      "name": "after_restart:check_worker",
+      "status": "passed"
+    },
+    {
+      "name": "remove_owned_probe",
+      "status": "passed"
+    }
+  ],
+  "commit": "5b554d9bd1849efd6078a4b6e2f53cea33ed76d2",
+  "tracked_changes": false,
+  "finished_at": "2026-10-15T17:04:36.661356+00:00"
+}
