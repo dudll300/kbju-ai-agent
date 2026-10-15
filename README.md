@@ -110,7 +110,7 @@ Copy-Item .env.example .env
 `/redoc`, `/openapi.json`. Порядок установки Python 3.12+, запуска и проверки:
 [README backend](backend/README.md). Результаты: [проверка S02](docs/s02-verification.md).
 
-Подключения PostgreSQL/Redis, Celery и Compose относятся к следующим
+Подключение Redis, Celery и общий Compose относятся к следующим
 задачам спринта. `/health` пока проверяет только процесс API.
 
 ## Стартовая страница — S03
@@ -119,3 +119,13 @@ Copy-Item .env.example .env
 frontend: страница проверяет `/health` и показывает ответ либо ошибку соединения.
 Установка Node.js 24+, команды запуска, сборки и тестов:
 [README frontend](frontend/README.md). Результаты: [проверка S03](docs/s03-verification.md).
+
+## PostgreSQL — S04
+
+Добавлено подключение backend к PostgreSQL. `/health/db` проверяет БД реальным
+запросом; `/health` проверяет только API. Доступна команда `python -m app.check_database`.
+Настройки и запуск: [README backend](backend/README.md).
+
+`compose.postgres.yaml` подготавливает отдельную БД с постоянным томом.
+Docker в текущей среде отсутствует: подключение проверено на временном PostgreSQL,
+а проверка Docker volume остаётся для S08. [Результаты S04](docs/s04-verification.md).
