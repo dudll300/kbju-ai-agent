@@ -110,8 +110,8 @@ Copy-Item .env.example .env
 `/redoc`, `/openapi.json`. Порядок установки Python 3.12+, запуска и проверки:
 [README backend](backend/README.md). Результаты: [проверка S02](docs/s02-verification.md).
 
-Подключение Redis, Celery и общий Compose относятся к следующим
-задачам спринта. `/health` пока проверяет только процесс API.
+Celery и общий Compose относятся к следующим задачам спринта.
+`/health` проверяет только процесс API.
 
 ## Стартовая страница — S03
 
@@ -129,3 +129,11 @@ frontend: страница проверяет `/health` и показывает 
 `compose.postgres.yaml` подготавливает отдельную БД с постоянным томом.
 Docker в текущей среде отсутствует: подключение проверено на временном PostgreSQL,
 а проверка Docker volume остаётся для S08. [Результаты S04](docs/s04-verification.md).
+
+## Redis — S05
+
+Подготовлены `compose.redis.yaml`, параметры окружения и команда backend
+`python -m app.check_redis` с PING, тайм-аутами и понятной диагностикой.
+Запуск и адреса для хоста/Compose описаны в [README backend](backend/README.md).
+Docker здесь отсутствует: настоящий PING и связь по имени сервиса `redis`
+остаются для S08. [Результаты S05](docs/s05-verification.md).

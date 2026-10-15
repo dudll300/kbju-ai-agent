@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     postgres_user: str = Field(default="nutriai", min_length=1)
     postgres_password: SecretStr = SecretStr("")
     postgres_connect_timeout: int = Field(default=3, ge=1, le=30)
+    redis_url: SecretStr = SecretStr("redis://localhost:6379/0")
+    redis_connect_timeout: float = Field(default=3, gt=0, le=30)
+    redis_socket_timeout: float = Field(default=3, gt=0, le=30)
 
     @property
     def database_url(self) -> URL:
