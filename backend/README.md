@@ -38,7 +38,8 @@ Linux/macOS: используйте `python3.12 -m venv backend/.venv`,
 `backend/` — `.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`.
 Эти команды для Linux/macOS описаны, но в текущей Windows-среде не выполнялись.
 В S07 подготовлен Dockerfile: сервер слушает `0.0.0.0:8000`.
-Образы в текущей среде ещё не собирались; общий Compose относится к S08.
+Образы в текущей среде ещё не собирались. Подготовлен общий Compose S08:
+[запуск и проверки пяти сервисов](../docs/compose.md).
 
 ## Настройки и код
 
@@ -257,6 +258,13 @@ docker run --rm --network nutriai --env CELERY_BROKER_URL=redis://redis:6379/0 -
 Docker/WSL отсутствуют: сборка и запуск образа, права пользователя, `/health`
 из контейнера и Celery через Redis пока не проверены. S07 остаётся открытой
 до фактических Docker-проверок. [Результаты S07](../docs/s07-verification.md).
+
+Общий `compose.yaml` использует этот образ для API и worker, настраивает внутренние
+адреса и ожидание healthy PostgreSQL/Redis. `python -m app.check_readiness`
+проверяет HTTP `/health/db` и Redis, `python -m app.check_worker_ready` — адресный
+control ping worker с именем `nutriai@<hostname>` из Compose. Обе команды возвращают
+0/1 и скрывают исходные ошибки с реквизитами. Они дополняют отправку тестовой задачи,
+а её результат не заменяют. Полная инструкция — [общий запуск](../docs/compose.md).
 
 ## Проверки
 

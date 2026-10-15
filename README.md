@@ -110,7 +110,7 @@ Copy-Item .env.example .env
 `/redoc`, `/openapi.json`. Порядок установки Python 3.12+, запуска и проверки:
 [README backend](backend/README.md). Результаты: [проверка S02](docs/s02-verification.md).
 
-Общий Compose относится к следующим задачам спринта.
+Общий Compose подготовлен в S08: [запуск пяти сервисов](docs/compose.md).
 `/health` проверяет только процесс API.
 
 ## Стартовая страница — S03
@@ -166,3 +166,16 @@ docker build --tag nutriai-frontend:s07 --build-arg VITE_API_BASE_URL=http://loc
 компонентов и их `.dockerignore`, настройки/секреты передаются отдельно.
 Docker в текущей среде отсутствует: образы ещё не собраны и не запущены,
 карточка S07 остаётся в Review. [Результаты S07](docs/s07-verification.md).
+
+
+## Общий Docker Compose — S08
+
+Подготовлен корневой `compose.yaml`: frontend, backend, PostgreSQL, Redis и worker,
+общая сеть, проверки готовности и именованные тома. После настройки локального
+`.env` запуск из корня: `docker compose up --build`.
+
+[Настройки, команды проверки и остановки](docs/compose.md).
+Compose config проверен официальным CLI без Engine; backend — 80 passed,
+4 интеграционных пропущены. По указанию пользователя реальная сборка/запуск
+проверяются позже, S08 остаётся открытой в Review.
+[Фактические результаты S08](docs/s08-verification.md).
