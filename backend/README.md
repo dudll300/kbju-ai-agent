@@ -37,7 +37,8 @@ Linux/macOS: используйте `python3.12 -m venv backend/.venv`,
 `backend/.venv/bin/python -m pip install -r backend/requirements.txt`, затем из
 `backend/` — `.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`.
 Эти команды для Linux/macOS описаны, но в текущей Windows-среде не выполнялись.
-В контейнере S07/S08 сервер должен слушать `0.0.0.0`; контейнеризация пока не готова.
+В S07 подготовлен Dockerfile: сервер слушает `0.0.0.0:8000`.
+Образы в текущей среде ещё не собирались; общий Compose относится к S08.
 
 ## Настройки и код
 
@@ -212,6 +213,50 @@ Linux: замените путь Python на `.venv/bin/python`. Проверк�
 получить адреса `redis://redis:6379/0` и `redis://redis:6379/1`, независимо от
 порта Redis на хосте. Нативные команды worker с настоящим Redis пока не проверены:
 Docker/WSL/Redis здесь отсутствуют. [Фактические результаты S06](../docs/s06-verification.md).
+
+## Серверный образ — S07
+
+Из корня репозитория, при установленном Docker с Linux-контейнерами:
+
+```powershell
+docker build --tag nutriai-backend:s07 ./backend
+docker run --rm --name nutriai-api-s07 --publish 127.0.0.1:8000:8000 nutriai-backend:s07
+```
+
+Из второго терминала: `Invoke-RestMethod http://localhost:8000/health`.
+API запускается без PostgreSQL/Redis, `/health/db` без настройки БД вернёт 503.
+Для настроенного окружения добавьте `--env-file .env` перед именем образа.
+Адреса внешних сервисов должны быть доступны из контейнера; `localhost` в нём
+указывает на сам контейнер. В общей сети S08 используются `postgres` и `redis`.
+
+Образ на `python:3.12.15-slim-bookworm` устанавливает только runtime-зависимости
+из закреплённого `requirements.txt` (binary wheels, без компилятора и dev-пакетов).
+После установки API/worker работают пользователем `nutriai` с UID 10001.
+Контекст — `backend/`: `.dockerignore` допускает только `app/` и runtime lock,
+исключает кэши, `.env*`, ключи и служебные файлы. Локальные `.venv`, тесты и
+корневой `.env` не копируются в образ. Настройки передаются при запуске.
+
+Тот же образ запускает Celery заменой команды. Пример для сети `nutriai`, в которой
+уже работает Redis с именем `redis` (создание общей сети/сервисов — S08):
+
+```powershell
+docker run --rm --name nutriai-worker-s07 --network nutriai --env CELERY_BROKER_URL=redis://redis:6379/0 --env CELERY_RESULT_BACKEND=redis://redis:6379/1 nutriai-backend:s07 python -m celery -A app.worker:celery_app worker --loglevel=INFO --concurrency=1 --queues=nutriai
+```
+
+Проверка задания из второго контейнера с теми же адресами:
+
+```powershell
+docker run --rm --network nutriai --env CELERY_BROKER_URL=redis://redis:6379/0 --env CELERY_RESULT_BACKEND=redis://redis:6379/1 nutriai-backend:s07 python -m app.check_worker
+```
+
+Остановка — `Ctrl+C` или `docker stop nutriai-api-s07 nutriai-worker-s07`
+(укажите только запущенные контейнеры). `EXPOSE 8000` не публикует порт сам:
+он нужен API, worker сетевой порт не слушает. Dockerfile не задаёт API-healthcheck,
+который мешал бы worker; проверки сервисов задаются отдельно в S08.
+
+Docker/WSL отсутствуют: сборка и запуск образа, права пользователя, `/health`
+из контейнера и Celery через Redis пока не проверены. S07 остаётся открытой
+до фактических Docker-проверок. [Результаты S07](../docs/s07-verification.md).
 
 ## Проверки
 
