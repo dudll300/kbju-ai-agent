@@ -76,7 +76,7 @@ def test_cli_handles_ping_result_and_closes_pool(monkeypatch, capsys, response, 
     connection = RedisConnection(Settings(_env_file=None))
     monkeypatch.setattr(connection.client, "ping", Mock(return_value=response))
     closed = Mock()
-    monkeypatch.setattr(connection.client.connection_pool, "close", closed)
+    monkeypatch.setattr(connection.client.connection_pool, "disconnect", closed)
     monkeypatch.setattr(check_redis, "RedisConnection", lambda settings: connection)
     assert check_redis.main() == expected_code
     closed.assert_called_once_with()
@@ -88,7 +88,7 @@ def test_cli_unavailable_returns_one_and_closes_pool(monkeypatch, capsys):
     connection = RedisConnection(Settings(_env_file=None))
     monkeypatch.setattr(connection.client, "ping", Mock(side_effect=ConnectionError("secret")))
     closed = Mock()
-    monkeypatch.setattr(connection.client.connection_pool, "close", closed)
+    monkeypatch.setattr(connection.client.connection_pool, "disconnect", closed)
     monkeypatch.setattr(check_redis, "RedisConnection", lambda settings: connection)
     assert check_redis.main() == 1
     closed.assert_called_once_with()

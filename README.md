@@ -110,7 +110,7 @@ Copy-Item .env.example .env
 `/redoc`, `/openapi.json`. Порядок установки Python 3.12+, запуска и проверки:
 [README backend](backend/README.md). Результаты: [проверка S02](docs/s02-verification.md).
 
-Celery и общий Compose относятся к следующим задачам спринта.
+Общий Compose относится к следующим задачам спринта.
 `/health` проверяет только процесс API.
 
 ## Стартовая страница — S03
@@ -137,3 +137,15 @@ Docker в текущей среде отсутствует: подключени
 Запуск и адреса для хоста/Compose описаны в [README backend](backend/README.md).
 Docker здесь отсутствует: настоящий PING и связь по имени сервиса `redis`
 остаются для S08. [Результаты S05](docs/s05-verification.md).
+
+
+## Celery worker — S06
+
+Добавлены отдельный Celery worker, очередь `nutriai`, тестовая задача сложения
+и `python -m app.check_worker` для отправки задания и проверки результата 5.
+Команды и параметры: [README backend](backend/README.md).
+Redis-клиент закреплён на совместимой с Celery версии 6.4.0.
+
+Прошли 69 тестов, 4 интеграционных пропущены без внешних сервисов. Диспетчеризация
+проверена с memory-транспортом; настоящий Redis, отдельный процесс worker и сеть
+Compose остаются для S08. [Результаты S06](docs/s06-verification.md).

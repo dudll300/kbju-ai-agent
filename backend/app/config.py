@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     redis_url: SecretStr = SecretStr("redis://localhost:6379/0")
     redis_connect_timeout: float = Field(default=3, gt=0, le=30)
     redis_socket_timeout: float = Field(default=3, gt=0, le=30)
+    celery_broker_url: SecretStr = SecretStr("redis://localhost:6379/0")
+    celery_result_backend: SecretStr = SecretStr("redis://localhost:6379/1")
 
     @property
     def database_url(self) -> URL:
