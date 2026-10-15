@@ -1,3 +1,188 @@
+# NutriAI Tracker
+
+Каркас первого спринта: React + TypeScript, FastAPI, PostgreSQL, Redis и отдельный
+Celery worker. Стартовая страница проверяет связь с API. Авторизация, профиль,
+фото, ИИ и расчёт КБЖУ относятся к следующим задачам.
+
+## Требования
+
+- Git для получения репозитория.
+- Работающий Docker Engine и Docker Compose v2.24+ с Linux-контейнерами.
+  На Windows удобнее [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)
+  с WSL 2; отдельный дистрибутив Ubuntu для проекта не требуется.
+  Desktop включает Engine, CLI и Compose; для Linux возможен
+  [Engine с плагином Compose](https://docs.docker.com/compose/install/).
+- Доступ к реестрам образов и зависимостей для первой сборки, свободные порты
+  5173 и 8000. Node.js и Python на хосте для обычного запуска в Docker не нужны.
+
+Команды ниже выполняются в PowerShell из корня репозитория, где лежит `compose.yaml`.
+Перед запуском откройте Docker Desktop либо запустите свой Docker Engine:
+
+```powershell
+git --version
+docker version
+docker compose version
+```
+
+В `docker version` должны быть доступны и Client, и Server. Пока WSL/Docker
+устанавливаются, запускать следующие Docker-команды рано.
+
+## Получение проекта и настройка
+
+Для новой копии:
+
+```powershell
+git clone https://gitlab.com/pnipu4/kbju-ai-agent.git
+Set-Location kbju-ai-agent
+```
+
+Если репозиторий уже есть, перейдите в его корень и сохраните свои изменения.
+Создайте локальные настройки, сохранив существующий файл:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Откройте `.env` и замените примерный `POSTGRES_PASSWORD` своим локальным паролем.
+Пароли с `$`, `#` и пробелами заключайте в одинарные кавычки; это синтаксис dotenv,
+кавычки в значение не входят. Окружение процесса имеет приоритет над `.env`.
+Не добавляйте `.env`, пароли или ключи в Git. Переменные `VITE_` публичны и
+попадают в браузер, поэтому секреты в них размещать нельзя.
+
+Для запуска по умолчанию остальные значения шаблона подходят. Compose сам задаёт
+внутренние хосты `postgres` и `redis`. Браузер использует `http://localhost:8000`;
+имя контейнера `backend` в браузерном URL не подходит.
+
+## Сборка и запуск
+
+```powershell
+docker compose config --quiet
+docker compose up --build
+```
+
+Первая команда проверяет конфигурацию без вывода реквизитов. Вторая собирает
+приложения, получает образы, запускает сервисы и показывает логи. Для работы
+в фоне используйте вместо второй команды:
+
+```powershell
+docker compose up --build -d --wait --wait-timeout 180
+docker compose ps
+```
+
+Ожидаются пять сервисов со статусом `healthy`: `frontend`, `backend`, `postgres`,
+`redis`, `worker`. Ошибка или истечение ожидания требует диагностики по логам.
+Не запускайте одновременно полный Compose и отдельные конфигурации PostgreSQL/
+Redis из ранних задач; переход описан в [подробной инструкции Compose](docs/compose.md).
+
+## Адреса и проверка
+
+Адреса при стандартных портах:
+
+| Что открыть | Адрес |
+|---|---|
+| Стартовая страница | <http://localhost:5173> |
+| Swagger UI | <http://localhost:8000/docs> |
+| ReDoc | <http://localhost:8000/redoc> |
+| OpenAPI JSON | <http://localhost:8000/openapi.json> |
+| Проверка процесса API | <http://localhost:8000/health> |
+| Проверка PostgreSQL через API | <http://localhost:8000/health/db> |
+
+Порты опубликованы только на локальном компьютере. PostgreSQL и Redis в полном
+Compose не имеют портов на хосте; приложения обращаются к ним по внутренней сети.
+
+В другом окне PowerShell, также из корня репозитория:
+
+```powershell
+Invoke-RestMethod http://localhost:8000/health
+Invoke-RestMethod http://localhost:8000/health/db
+docker compose exec backend python -m app.check_redis
+docker compose exec backend python -m app.check_worker
+```
+
+Ожидаемые результаты: API — `status=ok`, `service=nutriai-api`; БД — `status=ok`,
+`database=postgresql`; Redis — `PING = PONG`. Последняя команда отправляет в очередь
+задачу `2 + 3`, выводит её ID и ждёт результат **5**, завершившись с кодом 0.
+По ID найдите `succeeded` в логах worker:
+
+```powershell
+docker compose logs --tail 100 worker
+```
+
+Проверка `/health` подтверждает только процесс API. Проверка готовности Compose
+дополнительно проверяет БД и Redis; результат тестовой задачи проверяет путь
+через брокер, отдельный worker и хранилище результатов. Откройте frontend:
+страница должна показать успешный ответ API. Это отдельная браузерная проверка.
+
+## Логи, остановка и повторный запуск
+
+```powershell
+docker compose logs --tail 100
+docker compose logs --follow backend worker
+```
+
+`Ctrl+C` при просмотре `logs --follow` завершает просмотр, сервисы продолжают
+работать. `Ctrl+C` в окне foreground-запуска `up` останавливает сервисы.
+Обычная остановка и последующий запуск:
+
+```powershell
+docker compose stop
+docker compose up -d --wait --wait-timeout 180
+```
+
+`stop` сохраняет контейнеры и данные. Если нужно убрать контейнеры и сеть:
+
+```powershell
+docker compose down
+```
+
+Именованные тома `postgres_data` и `redis_data` сохранятся и будут подключены
+при следующем `up` с тем же именем Compose-проекта. PostgreSQL хранит данные
+в `/var/lib/postgresql/data`, Redis — AOF в `/data`.
+**`docker compose down -v` удаляет также тома и их данные. Для обычной остановки
+эту команду не используйте.** Смена каталога или имени проекта может подключить
+другие тома. Изменение `POSTGRES_PASSWORD` в `.env` не меняет пароль уже созданной
+БД; не удаляйте её том ради исправления настроек.
+
+## Если запуск не получился
+
+| Симптом | Что проверить |
+|---|---|
+| Нет команды `docker` или недоступен Server | Установка и запуск Docker Desktop/Engine, режим Linux-контейнеров и WSL 2 на Windows. |
+| Порт занят | Освободите порт либо согласуйте `FRONTEND_PORT`, `BACKEND_PORT`, `VITE_API_BASE_URL` и `CORS_ORIGINS` в `.env`; пересоберите frontend. |
+| Ошибка обязательного пароля или `/health/db` возвращает 503 | `POSTGRES_PASSWORD`, прежние реквизиты и логи `postgres`/`backend`. При существующем томе действуют реквизиты созданной БД. |
+| Frontend открыт, но API недоступен | Адрес API в браузере, порты и CORS. `VITE_API_BASE_URL` подставляется при сборке: после изменения нужен `up --build`. |
+| Celery не возвращает 5 | `check_redis`, состояние `worker`, очередь `nutriai` и логи `backend`/`worker`/`redis`. |
+| Ошибка загрузки образов или зависимостей | Сообщение сборки и доступность указанного реестра/источника. Повторите после устранения сетевой ошибки. |
+
+Параметры портов и внутренних подключений: [Compose](docs/compose.md).
+Перед публикацией логов уберите реквизиты.
+
+## Разработка и проверка спринта
+
+- [Backend: локальная разработка, тесты и отдельные сервисы](backend/README.md).
+- [Frontend: локальная разработка, сборка и тесты](frontend/README.md).
+- [S09: полный прогон в независимой копии](docs/stack-check.md) — дополнительно
+  нужен Python 3.12+ на хосте; проверяются связи сервисов и сохранение контрольной
+  записи после остановки и запуска.
+- [Контекст проекта](docs/project-context.md), [решения](docs/decisions.md),
+  [план S01–S10](docs/sprint-1.md), [правила разработки](AGENTS.md),
+  [канбан GitLab](https://gitlab.com/pnipu4/kbju-ai-agent/-/boards).
+
+На 15.10.2026 команды подготовлены и сверены с кодом; реальная сборка и запуск
+пяти сервисов отложены до установки Docker. Это ожидаемые результаты, а не отчёт
+пройденного запуска. Проверка инструкции другим участником ещё не проведена.
+S04–S10 остаются открытыми до соответствующих проверок; слияние подготовленного
+кода и документации не означает завершения спринта.
+[Проверка документации S10](docs/s10-verification.md),
+[фактические проверки S08](docs/s08-verification.md) и [S09](docs/s09-verification.md).
+
+<details>
+<summary>Исходная концепция продукта (план)</summary>
+
+Ниже сохранён первоначальный текст. Он описывает целевой продукт, включая старые
+ориентиры по технологиям; актуальные границы и решения приведены в документах
+выше. ИИ-провайдер ещё не выбран, полный MVP пока не реализован.
+
 **Фитнес-приложение.**
 
 1. _Основной функционал_
@@ -61,132 +246,4 @@
 - Nginx - обратный прокси и раздача статики.
 
 
-## Контекст разработки
-
-Актуальные границы реализации: [контекст проекта](docs/project-context.md),
-[решения и расхождения](docs/decisions.md), [план первого спринта](docs/sprint-1.md).
-[Доска GitLab](https://gitlab.com/pnipu4/kbju-ai-agent/-/boards).
-
-Первый спринт создаёт технический каркас из frontend, backend, PostgreSQL, Redis
-и Celery worker. Пользовательские функции выше описывают целевой продукт.
-Упоминание Gemini в исходном ориентире не закрепляет провайдера: по D-04 внешний
-ИИ-сервис пока не выбран. Правила работы с репозиторием: [AGENTS.md](AGENTS.md).
-
-## Подготовка окружения — S01
-
-Структура репозитория:
-
-- `frontend/` — будущий React + TypeScript клиент; [описание](frontend/README.md).
-- `backend/` — будущие FastAPI, SQLAlchemy/Alembic и Celery; [описание](backend/README.md).
-- `docs/` — требования, архитектура, решения, задачи и спецификации проверок.
-- `.env.example` — пример настроек локального окружения без реальных секретов.
-- `.gitignore` — исключения для локальных настроек, зависимостей и временных файлов.
-
-В PowerShell из корня репозитория:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-При повторной подготовке сохраните уже настроенный `.env`. Измените примерный
-`POSTGRES_PASSWORD` в своей копии; реальные настройки в Git не добавляйте.
-В браузер передаются только публичные настройки; пароли и ключи нельзя помещать
-в переменные с префиксом `VITE_`.
-
-Адреса в шаблоне предназначены для запуска процессов на хосте. В S08 Compose
-должен передать backend/worker адрес PostgreSQL с хостом `postgres`, а Redis —
-с хостом `redis`. Адрес API для браузера остаётся доступным с компьютера пользователя.
-`CORS_ORIGINS` задаётся JSON-массивом, например `["http://localhost:5173"]`.
-
-На этапе S01 приложения, загрузчики настроек, зависимости, Dockerfile и Compose
-ещё не реализованы. Команды запуска и фактические адреса сервисов появятся
-в следующих задачах; полная инструкция — в S10. Результат локальной проверки:
-[проверка S01](docs/s01-verification.md).
-
-## API — S02
-
-Сервер FastAPI реализован: `GET /health` возвращает
-`{"status":"ok","service":"nutriai-api"}`. Документация API — `/docs`,
-`/redoc`, `/openapi.json`. Порядок установки Python 3.12+, запуска и проверки:
-[README backend](backend/README.md). Результаты: [проверка S02](docs/s02-verification.md).
-
-Общий Compose подготовлен в S08: [запуск пяти сервисов](docs/compose.md).
-`/health` проверяет только процесс API.
-
-## Стартовая страница — S03
-
-Клиент React + TypeScript готов. Откройте `http://localhost:5173` после запуска
-frontend: страница проверяет `/health` и показывает ответ либо ошибку соединения.
-Установка Node.js 24+, команды запуска, сборки и тестов:
-[README frontend](frontend/README.md). Результаты: [проверка S03](docs/s03-verification.md).
-
-## PostgreSQL — S04
-
-Добавлено подключение backend к PostgreSQL. `/health/db` проверяет БД реальным
-запросом; `/health` проверяет только API. Доступна команда `python -m app.check_database`.
-Настройки и запуск: [README backend](backend/README.md).
-
-`compose.postgres.yaml` подготавливает отдельную БД с постоянным томом.
-Docker в текущей среде отсутствует: подключение проверено на временном PostgreSQL,
-а проверка Docker volume остаётся для S08. [Результаты S04](docs/s04-verification.md).
-
-## Redis — S05
-
-Подготовлены `compose.redis.yaml`, параметры окружения и команда backend
-`python -m app.check_redis` с PING, тайм-аутами и понятной диагностикой.
-Запуск и адреса для хоста/Compose описаны в [README backend](backend/README.md).
-Docker здесь отсутствует: настоящий PING и связь по имени сервиса `redis`
-остаются для S08. [Результаты S05](docs/s05-verification.md).
-
-
-## Celery worker — S06
-
-Добавлены отдельный Celery worker, очередь `nutriai`, тестовая задача сложения
-и `python -m app.check_worker` для отправки задания и проверки результата 5.
-Команды и параметры: [README backend](backend/README.md).
-Redis-клиент закреплён на совместимой с Celery версии 6.4.0.
-
-Прошли 69 тестов, 4 интеграционных пропущены без внешних сервисов. Диспетчеризация
-проверена с memory-транспортом; настоящий Redis, отдельный процесс worker и сеть
-Compose остаются для S08. [Результаты S06](docs/s06-verification.md).
-
-
-## Образы приложений — S07
-
-Подготовлены `backend/Dockerfile` (общий для API и worker) и `frontend/Dockerfile`
-(сборка Node, статический сервер Nginx внутри frontend). Из корня репозитория:
-
-```powershell
-docker build --tag nutriai-backend:s07 ./backend
-docker build --tag nutriai-frontend:s07 --build-arg VITE_API_BASE_URL=http://localhost:8000 ./frontend
-```
-
-Команды запуска, порты и настройки: [backend](backend/README.md#серверный-образ--s07)
-и [frontend](frontend/README.md#контейнер--s07). Контексты ограничены каталогами
-компонентов и их `.dockerignore`, настройки/секреты передаются отдельно.
-Docker в текущей среде отсутствует: образы ещё не собраны и не запущены,
-карточка S07 остаётся в Review. [Результаты S07](docs/s07-verification.md).
-
-
-## Общий Docker Compose — S08
-
-Подготовлен корневой `compose.yaml`: frontend, backend, PostgreSQL, Redis и worker,
-общая сеть, проверки готовности и именованные тома. После настройки локального
-`.env` запуск из корня: `docker compose up --build`.
-
-[Настройки, команды проверки и остановки](docs/compose.md).
-Compose config проверен официальным CLI без Engine; backend — 80 passed,
-4 интеграционных пропущены. По указанию пользователя реальная сборка/запуск
-проверяются позже, S08 остаётся открытой в Review.
-[Фактические результаты S08](docs/s08-verification.md).
-
-
-## Проверка полного каркаса — S09
-
-Подготовлен `python scripts/check_stack.py --env-file .env`: изолированный
-Compose-проект, HTTP/CORS, PostgreSQL, Redis, результат Celery и контрольная
-запись после stop/up. [Порядок прогона в независимой копии](docs/stack-check.md).
-
-В текущей среде команда останавливается с кодом 1 на отсутствии Docker.
-Полный прогон, браузер и проверка другим участником остаются впереди;
-S09 не закрыта. [Фактические результаты S09](docs/s09-verification.md).
+</details>
