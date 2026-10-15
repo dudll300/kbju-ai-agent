@@ -149,3 +149,20 @@ Redis-клиент закреплён на совместимой с Celery ве
 Прошли 69 тестов, 4 интеграционных пропущены без внешних сервисов. Диспетчеризация
 проверена с memory-транспортом; настоящий Redis, отдельный процесс worker и сеть
 Compose остаются для S08. [Результаты S06](docs/s06-verification.md).
+
+
+## Образы приложений — S07
+
+Подготовлены `backend/Dockerfile` (общий для API и worker) и `frontend/Dockerfile`
+(сборка Node, статический сервер Nginx внутри frontend). Из корня репозитория:
+
+```powershell
+docker build --tag nutriai-backend:s07 ./backend
+docker build --tag nutriai-frontend:s07 --build-arg VITE_API_BASE_URL=http://localhost:8000 ./frontend
+```
+
+Команды запуска, порты и настройки: [backend](backend/README.md#серверный-образ--s07)
+и [frontend](frontend/README.md#контейнер--s07). Контексты ограничены каталогами
+компонентов и их `.dockerignore`, настройки/секреты передаются отдельно.
+Docker в текущей среде отсутствует: образы ещё не собраны и не запущены,
+карточка S07 остаётся в Review. [Результаты S07](docs/s07-verification.md).

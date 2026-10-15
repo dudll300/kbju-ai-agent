@@ -1,0 +1,19 @@
+# Build context is frontend/. Local .env, node_modules and dist stay out.
+**
+!package.json
+!package-lock.json
+!index.html
+!tsconfig.json
+!vite.config.ts
+!nginx.conf
+!src/
+!src/**
+**/*.test.*
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.log
+**/*.tmp
+**/.git
+**/node_modules
