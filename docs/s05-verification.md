@@ -1,5 +1,8 @@
 # Проверка S05 — 15.10.2026
 
+Этот отчёт фиксирует подготовку до установки Docker. Позднейший реальный
+прогон: [Docker-проверка 15.10.2026](docker-verification.md).
+
 Источник: [GitLab #5](https://gitlab.com/pnipu4/kbju-ai-agent/-/work_items/5).
 Ветка `task/s05-redis` от актуальной `main` (`7b2acb8`), исходное дерево чистое.
 Карточка сверена через API и веб-интерфейс; переведена из Todo в In Progress.

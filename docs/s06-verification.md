@@ -1,5 +1,8 @@
 # Проверка S06 — 15.10.2026
 
+Этот отчёт фиксирует подготовку до установки Docker. Позднейший реальный
+прогон: [Docker-проверка 15.10.2026](docker-verification.md).
+
 Источник: [GitLab #6](https://gitlab.com/pnipu4/kbju-ai-agent/-/work_items/6).
 Ветка `task/s06-celery-worker` от актуальной `main` (`21a8a75`), дерево чистое.
 Карточка сверена через API и веб-интерфейс, переведена Todo → In Progress.

@@ -104,10 +104,10 @@ docker compose -f compose.postgres.yaml stop postgres
 передать backend `POSTGRES_HOST=postgres`, `POSTGRES_PORT=5432` независимо
 от опубликованного порта хоста.
 
-Команды Docker подготовлены, но в текущей среде не выполнялись: Docker CLI
-и WSL не установлены. Реальное подключение и сохранение записи проверены
-на временном PostgreSQL 17.11 для Windows. Проверка именно Docker volume
-остаётся для S08; это не заявлено как уже пройденная проверка контейнера.
+Подключение и сохранение записи сначала проверены на временном PostgreSQL 17.11
+для Windows. 15.10.2026 также прошли общий Compose и сохранение контрольной записи
+после stop/up в Docker volume. Отдельный `compose.postgres.yaml` в этот прогон
+не запускался. [Отчёт Docker-проверки](../docs/docker-verification.md).
 
 ## Redis — S05
 
@@ -152,9 +152,9 @@ backend/worker должны получить `REDIS_URL=redis://redis:6379/0`,
 Переменные Celery читаются worker и проверкой задачи S06; клиент PING
 использует только `REDIS_URL`.
 
-Docker и WSL в текущей среде отсутствуют: команды запуска подготовлены,
-успешный PING настоящего Redis и сеть Compose пока не проверены.
-[Фактические результаты S05](../docs/s05-verification.md).
+15.10.2026 настоящий PING и обращение по имени `redis` проверены в общем Compose.
+Отдельный `compose.redis.yaml` в этот прогон не запускался.
+[Docker-проверка](../docs/docker-verification.md), [исторический отчёт S05](../docs/s05-verification.md).
 
 ## Celery worker — S06
 
@@ -212,8 +212,10 @@ Linux: замените путь Python на `.venv/bin/python`. Проверк�
 
 Общий Compose/сборка образов относятся к S07/S08. В контейнерах оба процесса должны
 получить адреса `redis://redis:6379/0` и `redis://redis:6379/1`, независимо от
-порта Redis на хосте. Нативные команды worker с настоящим Redis пока не проверены:
-Docker/WSL/Redis здесь отсутствуют. [Фактические результаты S06](../docs/s06-verification.md).
+порта Redis на хосте. Нативные команды worker на Windows отдельно не проверялись.
+В Docker проверены отдельный процесс worker, Redis и результат 5, в том числе
+после stop/up. [Docker-проверка](../docs/docker-verification.md),
+[исторический отчёт S06](../docs/s06-verification.md).
 
 ## Серверный образ — S07
 
@@ -255,9 +257,9 @@ docker run --rm --network nutriai --env CELERY_BROKER_URL=redis://redis:6379/0 -
 он нужен API, worker сетевой порт не слушает. Dockerfile не задаёт API-healthcheck,
 который мешал бы worker; проверки сервисов задаются отдельно в S08.
 
-Docker/WSL отсутствуют: сборка и запуск образа, права пользователя, `/health`
-из контейнера и Celery через Redis пока не проверены. S07 остаётся открытой
-до фактических Docker-проверок. [Результаты S07](../docs/s07-verification.md).
+15.10.2026 сборка и запуск образа в общем Compose, UID 10001, `/health` и Celery
+через Redis проверены. S07 остаётся в Review до проверки коллегой.
+[Docker-проверка](../docs/docker-verification.md), [исторический отчёт S07](../docs/s07-verification.md).
 
 Общий `compose.yaml` использует этот образ для API и worker, настраивает внутренние
 адреса и ожидание healthy PostgreSQL/Redis. `python -m app.check_readiness`
