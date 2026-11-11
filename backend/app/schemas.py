@@ -37,20 +37,20 @@ class DailyRecordCreate(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
     date: str
     weight_kg: Optional[float] = Field(None, gt=0)
-    steps: Optional[int] = Field(None, ge=0)
-    pulse_avg: Optional[int] = Field(None, gt=0)
-    pulse_min: Optional[int] = Field(None, gt=0)
-    pulse_max: Optional[int] = Field(None, gt=0)
+    steps: Optional[int] = Field(None, ge=0, le=2147483647)
+    pulse_avg: Optional[int] = Field(None, gt=0, le=2147483647)
+    pulse_min: Optional[int] = Field(None, gt=0, le=2147483647)
+    pulse_max: Optional[int] = Field(None, gt=0, le=2147483647)
     wellbeing: Optional[str] = Field(None, max_length=5000)
 
 
 class DailyRecordUpdate(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
     weight_kg: Optional[float] = Field(None, gt=0)
-    steps: Optional[int] = Field(None, ge=0)
-    pulse_avg: Optional[int] = Field(None, gt=0)
-    pulse_min: Optional[int] = Field(None, gt=0)
-    pulse_max: Optional[int] = Field(None, gt=0)
+    steps: Optional[int] = Field(None, ge=0, le=2147483647)
+    pulse_avg: Optional[int] = Field(None, gt=0, le=2147483647)
+    pulse_min: Optional[int] = Field(None, gt=0, le=2147483647)
+    pulse_max: Optional[int] = Field(None, gt=0, le=2147483647)
     wellbeing: Optional[str] = Field(None, max_length=5000)
 
 

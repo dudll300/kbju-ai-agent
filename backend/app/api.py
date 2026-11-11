@@ -240,14 +240,18 @@ def update_record(
 
 
 @router.get("/daily-records", tags=["Daily Records"])
-def list_records(user: CurrentUser, db: DB):
+def list_records(user: CurrentUser, db: DB, settings: SettingsDep):
     records = (
         db.query(DailyRecord)
         .filter(DailyRecord.user_id == user.id)
         .order_by(DailyRecord.date.desc())
         .all()
     )
-    return {"records": [record_response(db, user, record) for record in records]}
+    return {
+        "records": [record_response(db, user, record) for record in records],
+        "today": datetime.now(ZoneInfo(settings.app_timezone)).date().isoformat(),
+        "timezone": settings.app_timezone,
+    }
 
 
 @router.get("/daily-records/{date}", tags=["Daily Records"])
