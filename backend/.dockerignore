@@ -1,8 +1,11 @@
-# Build context is backend/. Allow only runtime sources and the dependency lock.
+# Build context is backend/. Allow only runtime sources, migrations and the dependency lock.
 **
 !requirements.txt
 !app/
 !app/**
+!alembic.ini
+!migrations/
+!migrations/**
 **/__pycache__
 **/*.py[cod]
 **/.env

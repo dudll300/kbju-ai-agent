@@ -42,7 +42,10 @@ services:
 
   backend:
     <<: *server-image
-    environment:
+    command: ["sh", "-c", "python -m alembic upgrade head && exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    volumes:
+      - media_data:/app/media
+    environment: &server-environment
       <<: *redis-environment
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
@@ -50,6 +53,20 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-nutriai}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_CONNECT_TIMEOUT: ${POSTGRES_CONNECT_TIMEOUT:-3}
+      SECRET_KEY: ${SECRET_KEY:-}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Yekaterinburg}
+      MEDIA_ROOT: /app/media
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-https://openrouter.ai/api/v1}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-12}
+      AI_MAX_TOKENS: ${AI_MAX_TOKENS:-3000}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_REDIRECT_URI: ${OIDC_REDIRECT_URI:-http://localhost:8000/auth/external/callback}
       CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost:5173"]}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
@@ -69,10 +86,14 @@ services:
   worker:
     <<: *server-image
     command: ["python", "-m", "celery", "-A", "app.worker:celery_app", "worker", "--loglevel=INFO", "--concurrency=1", "--queues=nutriai", "--hostname=nutriai@%h"]
-    environment: *redis-environment
+    environment: *server-environment
+    volumes:
+      - media_data:/app/media
     networks: [app]
     depends_on:
       redis:
+        condition: service_healthy
+      backend:
         condition: service_healthy
     stop_grace_period: 30s
     healthcheck:
@@ -107,3 +128,4 @@ networks:
 volumes:
   postgres_data:
   redis_data:
+  media_data:

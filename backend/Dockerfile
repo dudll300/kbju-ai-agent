@@ -11,6 +11,9 @@ RUN python -m pip install --no-cache-dir --only-binary=:all: -r requirements.txt
     && useradd --uid 10001 --gid nutriai --no-create-home --home-dir /tmp nutriai
 
 COPY app/ ./app/
+COPY alembic.ini ./
+COPY migrations/ ./migrations/
+RUN mkdir -p /app/media && chown nutriai:nutriai /app/media
 USER nutriai
 EXPOSE 8000
 
