@@ -1,5 +1,12 @@
 # Сервер NutriAI Tracker
 
+После переноса доступны пользовательские API и задания анализа.
+[Контракт и настройки](../docs/backend-import.md). При локальном запуске сначала
+выполните `python -m alembic upgrade head` из `backend/`; API/worker используют
+одни параметры PostgreSQL и общий `MEDIA_ROOT`. В Compose миграции выполняются
+автоматически до запуска API. Описания S02–S10 ниже сохраняют историю каркаса.
+
+
 Python 3.12+ и FastAPI. В S02 доступны `GET /health`, Swagger UI (`/docs`),
 ReDoc (`/redoc`) и схема `/openapi.json`. Ответ проверки API:
 

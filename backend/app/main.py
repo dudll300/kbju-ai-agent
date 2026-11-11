@@ -39,12 +39,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             database.close()
 
-    application = FastAPI(title="NutriAI Tracker API", version="0.1.0", lifespan=lifespan)
+    application = FastAPI(
+        title="NutriAI Tracker API", version="0.1.0", lifespan=lifespan
+    )
     application.state.database = database
+    application.state.settings = settings
+    from app.api import router
+    from app.oidc import router as oidc_router
+
+    application.include_router(router)
+    application.include_router(oidc_router)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
-        allow_methods=["GET"],
+        allow_methods=["GET", "POST", "PUT", "DELETE"],
+        allow_headers=["Authorization", "Content-Type"],
     )
 
     @application.get("/health", response_model=HealthResponse, tags=["health"])

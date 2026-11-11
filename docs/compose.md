@@ -49,7 +49,7 @@ docker compose ps
 | worker | Celery `nutriai@%h`; адресный control ping этого worker | Не публикуется |
 
 Все сервисы подключены к проектной bridge-сети `app`. Backend ждёт healthy
-PostgreSQL и Redis, worker ждёт Redis, frontend — backend. Healthcheck backend
+PostgreSQL и Redis, worker ждёт Redis и backend после миграций, frontend — backend. Healthcheck backend
 проверяет работающий HTTP API, реальный `SELECT 1` через `/health/db` и PING Redis;
 `/health` остаётся простой проверкой процесса. Проверка worker не принимает ответ
 другого контейнера и не отправляет тестовую задачу каждые несколько секунд.
@@ -64,7 +64,9 @@ API и worker используют один серверный образ `nutri
 `redis://redis:6379/0` (брокер) и `redis://redis:6379/1` (результаты).
 Compose задаёт их явно, поэтому localhost-значения S04–S06 из `.env` не ломают
 внутренние подключения. `POSTGRES_DB/USER/PASSWORD` и тайм-ауты читаются из `.env`.
-Worker получает только параметры Redis/Celery; пароль PostgreSQL ему пока не нужен.
+Worker получает те же параметры PostgreSQL/Redis/ИИ, что и API. Оба сервиса
+подключают `media_data` в `/app/media`. API выполняет `alembic upgrade head`
+перед Uvicorn; worker начинает работу после готовности API.
 
 Браузер обращается к API по публичному `VITE_API_BASE_URL`, по умолчанию
 `http://localhost:8000`. В нём нельзя использовать имя `backend`.
@@ -93,7 +95,8 @@ HTTP/CORS из настоящего браузера надо проверить
 
 ## Тома и остановка
 
-`postgres_data` сохраняет `/var/lib/postgresql/data`, `redis_data` — `/data` с AOF.
+`postgres_data` сохраняет `/var/lib/postgresql/data`, `redis_data` — `/data` с AOF,
+`media_data` — приватные фотографии в `/app/media`.
 Имена томов S04/S05 сохранены, итоговые Docker-имена зависят от имени проекта.
 Чтобы использовать прежние данные, сохраняйте каталог/имя проекта, прежние
 реквизиты БД и сами тома. Изменение `POSTGRES_PASSWORD` в `.env` не меняет пароль
