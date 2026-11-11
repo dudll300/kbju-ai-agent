@@ -2,13 +2,14 @@
 
 import base64
 import hashlib
+import json
 import secrets
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode, urlparse
 import httpx
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import RedirectResponse, JSONResponse
+from fastapi.responses import RedirectResponse, JSONResponse, HTMLResponse
 from sqlalchemy.exc import IntegrityError
 from app.dependencies import get_db, get_settings
 from app.models import User, Profile
@@ -43,7 +44,9 @@ def discovery(settings):
 
 
 @router.get("")
-def start(settings=Depends(get_settings)):
+def start(client_origin: str | None = None, settings=Depends(get_settings)):
+    if client_origin is not None and client_origin not in settings.cors_origins:
+        raise HTTPException(400, "Недопустимый адрес приложения")
     metadata = discovery(settings)
     state, nonce, verifier = (secrets.token_urlsafe(32) for _ in range(3))
     challenge = (
@@ -60,6 +63,7 @@ def start(settings=Depends(get_settings)):
             "iat": now,
             "exp": now + timedelta(minutes=5),
             "purpose": "oidc",
+            "client_origin": client_origin,
         },
         signing_key(settings),
         algorithm="HS256",
@@ -153,29 +157,7 @@ def verified_claims(code, flow, metadata, settings):
         raise HTTPException(401, "Провайдер не подтвердил вход") from None
 
 
-@router.get("/callback")
-def callback(
-    request: Request,
-    code: str,
-    state: str,
-    db=Depends(get_db),
-    settings=Depends(get_settings),
-):
-    try:
-        flow = jwt.decode(
-            request.cookies.get(COOKIE, ""),
-            signing_key(settings),
-            algorithms=["HS256"],
-            options={
-                "require": ["exp", "iat", "state", "nonce", "verifier", "purpose"]
-            },
-        )
-        if flow["purpose"] != "oidc" or not secrets.compare_digest(
-            state, flow["state"]
-        ):
-            raise ValueError("state")
-    except (jwt.PyJWTError, ValueError, TypeError):
-        raise HTTPException(401, "Неверный или просроченный запрос входа") from None
+def finish_login(code, flow, db, settings):
     claims = verified_claims(code, flow, discovery(settings), settings)
     external_id = hashlib.sha256(
         (settings.oidc_issuer + "\0" + claims["sub"]).encode()
@@ -197,14 +179,78 @@ def callback(
             raise HTTPException(
                 409, "Учётная запись уже создана, повторите вход"
             ) from None
-    response = JSONResponse(
-        {
-            "access_token": create_access_token(user, settings),
-            "token_type": "bearer",
-            "user_id": user.id,
-            "email": user.email,
-        }
+    return {
+        "access_token": create_access_token(user, settings),
+        "token_type": "bearer",
+        "user_id": user.id,
+        "email": user.email,
+    }
+
+
+def popup_response(origin, payload):
+    nonce = secrets.token_urlsafe(24)
+    data = json.dumps({"type": "nutriai:oidc", **payload}).replace("<", "\\u003c")
+    target = json.dumps(origin).replace("<", "\\u003c")
+    html = (
+        "<!doctype html><html lang='ru'><meta charset='utf-8'><title>Вход в NutriAI</title>"
+        "<p>Вернитесь в окно NutriAI Tracker.</p>"
+        f"<script nonce='{nonce}'>if(window.opener){{window.opener.postMessage({data},{target});window.close();}}</script></html>"
     )
+    return HTMLResponse(
+        html,
+        headers={
+            "Content-Security-Policy": f"default-src 'none'; script-src 'nonce-{nonce}'; base-uri 'none'; frame-ancestors 'none'",
+            "Cache-Control": "no-store",
+            "Referrer-Policy": "no-referrer",
+        },
+    )
+
+
+@router.get("/callback")
+def callback(
+    request: Request,
+    state: str = "",
+    code: str | None = None,
+    error: str | None = None,
+    db=Depends(get_db),
+    settings=Depends(get_settings),
+):
+    try:
+        flow = jwt.decode(
+            request.cookies.get(COOKIE, ""),
+            signing_key(settings),
+            algorithms=["HS256"],
+            options={
+                "require": ["exp", "iat", "state", "nonce", "verifier", "purpose"]
+            },
+        )
+        if flow["purpose"] != "oidc" or not secrets.compare_digest(
+            state, flow["state"]
+        ):
+            raise ValueError("state")
+    except (jwt.PyJWTError, ValueError, TypeError):
+        raise HTTPException(401, "Неверный или просроченный запрос входа") from None
+    origin = flow.get("client_origin")
+    if origin is not None and origin not in settings.cors_origins:
+        raise HTTPException(400, "Недопустимый адрес приложения")
+    try:
+        if error or not code:
+            raise HTTPException(401, "Внешний вход отменён. Попробуйте снова.")
+        result = finish_login(code, flow, db, settings)
+        response = (
+            popup_response(origin, {"result": result})
+            if origin
+            else JSONResponse(result)
+        )
+    except HTTPException as failure:
+        if not origin:
+            raise
+        text = (
+            "Этот email уже зарегистрирован. Войдите прежним способом."
+            if failure.status_code == 409
+            else "Не удалось подтвердить внешний вход. Попробуйте снова."
+        )
+        response = popup_response(origin, {"error": text})
     response.delete_cookie(COOKIE, path="/auth/external")
     response.headers["Cache-Control"] = "no-store"
     return response
