@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
+import type { FormEvent } from 'react';
 import AccountArea from './ProfileSettings';
 import {
   ApiError,
   externalLogin,
   externalLoginAvailable,
-  getHistory,
   getUser,
   login,
   readSession,
@@ -13,8 +12,8 @@ import {
   saveSession,
   tokenExpiry,
 } from './auth';
-import type { DailyRecord, User } from './auth';
-import { localDay, monthDays, moveMonth } from './calendar';
+import type { User } from './auth';
+import Diary from './DiaryView';
 import './style.css';
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
@@ -226,188 +225,6 @@ function AuthForm({
   );
 }
 
-function Dashboard({
-  token,
-  onExpired,
-  summary,
-}: {
-  token: string;
-  onExpired: () => void;
-  summary: ReactNode;
-}) {
-  const [records, setRecords] = useState<DailyRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [attempt, setAttempt] = useState(0);
-  const today = localDay();
-  const [selected, setSelected] = useState(today);
-  const [month, setMonth] = useState(today.slice(0, 7));
-  useEffect(() => {
-    const controller = new AbortController();
-    setLoading(true);
-    setError('');
-    getHistory(apiBaseUrl, token, controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) {
-          setRecords(data);
-          setLoading(false);
-        }
-      })
-      .catch((failure) => {
-        if (controller.signal.aborted) return;
-        if (failure instanceof ApiError && failure.status === 401) {
-          onExpired();
-          return;
-        }
-        setError(message(failure));
-        setLoading(false);
-      });
-    return () => controller.abort();
-  }, [token, attempt, onExpired]);
-  const record = records.find((item) => item.date === selected);
-  const monthLabel = new Date(`${month}-01T12:00:00`).toLocaleDateString('ru-RU', {
-    month: 'long',
-    year: 'numeric',
-  });
-  return (
-    <main className="dashboard">
-      <div className="dashboard-heading">
-        <div>
-          <p className="eyebrow">День за днём</p>
-          <h1>Ваш дневник</h1>
-        </div>
-        <button
-          className="secondary"
-          onClick={() => {
-            setMonth(today.slice(0, 7));
-            setSelected(today);
-          }}
-        >
-          Сегодня
-        </button>
-      </div>
-      {summary}
-      {loading ? (
-        <p className="status-card" role="status">
-          Загружаем ваш дневник…
-        </p>
-      ) : error ? (
-        <div className="status-card" role="alert">
-          <p>{error}</p>
-          <button className="secondary" onClick={() => setAttempt(attempt + 1)}>
-            Попробовать снова
-          </button>
-        </div>
-      ) : (
-        <div className="diary-layout">
-          <section className="calendar-card" aria-label="Календарь дневника">
-            <div className="calendar-heading">
-              <h2>{monthLabel}</h2>
-              <div>
-                <button
-                  className="icon-button"
-                  aria-label="Предыдущий месяц"
-                  onClick={() => setMonth(moveMonth(month, -1))}
-                >
-                  ‹
-                </button>
-                <button
-                  className="icon-button"
-                  aria-label="Следующий месяц"
-                  disabled={month >= today.slice(0, 7)}
-                  onClick={() => setMonth(moveMonth(month, 1))}
-                >
-                  ›
-                </button>
-              </div>
-            </div>
-            <div className="calendar-week" aria-hidden="true">
-              {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((day) => (
-                <span key={day}>{day}</span>
-              ))}
-            </div>
-            <div className="calendar-grid">
-              {monthDays(month).map((day, index) =>
-                day ? (
-                  <button
-                    key={day}
-                    className={`calendar-day${selected === day ? ' selected' : ''}${day === today ? ' today' : ''}${records.some((item) => item.date === day) ? ' recorded' : ''}`}
-                    disabled={day > today}
-                    onClick={() => setSelected(day)}
-                    aria-pressed={selected === day}
-                    aria-label={`${new Date(`${day}T12:00:00`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}${records.some((item) => item.date === day) ? ', есть запись' : ''}`}
-                    aria-current={day === today ? 'date' : undefined}
-                  >
-                    {Number(day.slice(-2))}
-                    <span className="record-dot" aria-hidden="true" />
-                  </button>
-                ) : (
-                  <span key={`empty-${index}`} />
-                ),
-              )}
-            </div>
-            <p className="calendar-caption">
-              <span aria-hidden="true" />
-              Дни с записями отмечены точкой
-            </p>
-          </section>
-          <section className="day-card" aria-labelledby="selected-day">
-            <p className="eyebrow">{selected === today ? 'Сегодня' : 'Выбранный день'}</p>
-            <h2 id="selected-day">
-              {new Date(`${selected}T12:00:00`).toLocaleDateString('ru-RU', {
-                day: 'numeric',
-                month: 'long',
-              })}
-            </h2>
-            {record ? (
-              <>
-                <div className="calorie-total">
-                  <strong>{Math.round(record.statistics.consumed.calories)}</strong>
-                  <span>ккал за день</span>
-                </div>
-                <dl className="day-values">
-                  <div>
-                    <dt>Шаги</dt>
-                    <dd>{record.steps ?? '—'}</dd>
-                  </div>
-                  <div>
-                    <dt>Вес</dt>
-                    <dd>{record.weight_kg !== null ? `${record.weight_kg} кг` : '—'}</dd>
-                  </div>
-                  <div>
-                    <dt>Средний пульс</dt>
-                    <dd>{record.pulse_avg ?? '—'}</dd>
-                  </div>
-                </dl>
-                <h3>Приёмы пищи</h3>
-                {record.meals.length ? (
-                  <ul className="meal-list">
-                    {record.meals.map((meal) => (
-                      <li key={meal.id}>
-                        <span>{meal.dish_name}</span>
-                        <span>{Math.round(meal.calories)} ккал</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="muted">Приёмов пищи пока нет.</p>
-                )}
-                {record.wellbeing && <p className="wellbeing">{record.wellbeing}</p>}
-              </>
-            ) : (
-              <div className="empty-day">
-                <span aria-hidden="true">◌</span>
-                <p>В этот день записей пока нет.</p>
-                <p className="muted">Выберите отмеченную дату, чтобы посмотреть свой день.</p>
-              </div>
-            )}
-          </section>
-        </div>
-      )}
-    </main>
-  );
-}
-
 export default function App() {
   const [token, setToken] = useState<string | null>(() => readSession());
   const [user, setUser] = useState<User | null>(null);
@@ -500,7 +317,15 @@ export default function App() {
         </main>
       ) : (
         <AccountArea key={user.id} base={apiBaseUrl} token={token} onExpired={expireSession}>
-          {(summary) => <Dashboard token={token} onExpired={expireSession} summary={summary} />}
+          {(summary, onBusy) => (
+            <Diary
+              base={apiBaseUrl}
+              token={token}
+              onExpired={expireSession}
+              summary={summary}
+              onBusy={onBusy}
+            />
+          )}
         </AccountArea>
       )}
       <footer>
