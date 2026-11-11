@@ -1,5 +1,8 @@
 # Перенос backend NutriAITracker — 11.11.2026
 
+Ниже — снимок на момент переноса. Следующий этап, вход и календарь:
+[web-auth.md](web-auth.md).
+
 Источник: [NutriAITracker-Team/NutriAITracker](https://github.com/NutriAITracker-Team/NutriAITracker),
 коммит `04834affa6ed45caa2dfe59f05d615a97ad774f3`. Целевая база GitLab:
 `112b2209cd88c5f240d518ed2406dd7eb7b4007f`. Это перенос серверных функций
