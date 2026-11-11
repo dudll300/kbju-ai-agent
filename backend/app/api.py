@@ -104,6 +104,18 @@ def check_pulse(record, values):
         raise HTTPException(422, "Пульс: минимальный <= средний <= максимальный")
 
 
+@router.get("/auth/me", response_model=s.UserResponse, tags=["Auth"])
+def current_account(user: CurrentUser):
+    return user
+
+
+@router.get("/auth/config", tags=["Auth"])
+def auth_config(settings: SettingsDep):
+    return {
+        "external_login_enabled": bool(settings.oidc_issuer and settings.oidc_client_id)
+    }
+
+
 @router.post("/auth/register", response_model=s.UserResponse, tags=["Auth"])
 def register(data: s.UserCreate, db: DB):
     user = User(
