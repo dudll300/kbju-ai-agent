@@ -15,7 +15,12 @@ def create_celery(settings: Settings | None = None) -> Celery:
     validate_redis_url(broker, "CELERY_BROKER_URL")
     validate_redis_url(backend, "CELERY_RESULT_BACKEND")
 
-    application = Celery("nutriai", broker=broker, backend=backend, include=["app.tasks"])
+    application = Celery(
+        "nutriai",
+        broker=broker,
+        backend=backend,
+        include=["app.tasks", "app.analysis_tasks"],
+    )
     application.conf.update(
         task_default_queue="nutriai",
         task_serializer="json",
