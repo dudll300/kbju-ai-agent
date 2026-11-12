@@ -1,12 +1,14 @@
 """Nutrition REST API. Domain operations use PostgreSQL; AI runs in Celery."""
 
 import uuid
-from datetime import datetime
+import hashlib
+from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from typing import Annotated
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app import schemas as s
@@ -71,6 +73,7 @@ def record_response(db, user, record):
     return {
         "id": record.id,
         "date": record.date.date().isoformat(),
+        "updated_at": record.updated_at.replace(tzinfo=timezone.utc),
         **{
             key: getattr(record, key)
             for key in (
@@ -358,14 +361,47 @@ def job_response(job):
     return {
         "id": job.id,
         "kind": job.kind,
+        "meal_type": job.meal_type,
         "status": job.status,
         "error": job.error,
         "photos": [
             {"id": photo.id, "url": "/photos/" + photo.id} for photo in job.photos
         ],
-        "created_at": job.created_at,
-        "finished_at": job.finished_at,
+        "created_at": job.created_at.replace(tzinfo=timezone.utc),
+        "finished_at": job.finished_at.replace(tzinfo=timezone.utc)
+        if job.finished_at
+        else None,
     }
+
+
+@router.get("/ai/config", tags=["AI Analysis"])
+def analysis_config(user: CurrentUser, settings: SettingsDep):
+    return {
+        "enabled": bool(settings.ai_api_key.get_secret_value() and settings.ai_model),
+        "max_files": 5,
+        "max_bytes": settings.max_upload_mb * 1024 * 1024,
+        "formats": ["image/jpeg", "image/png", "image/webp"],
+    }
+
+
+@router.get("/daily-records/{date}/analysis-jobs", tags=["AI Analysis"])
+def list_photo_jobs(date: str, user: CurrentUser, db: DB, settings: SettingsDep):
+    day = checked_date(date, settings)
+    record = get_record(db, user.id, day)
+    jobs = (
+        []
+        if record is None
+        else db.query(AnalysisJob)
+        .filter(
+            AnalysisJob.user_id == user.id,
+            AnalysisJob.daily_record_id == record.id,
+            AnalysisJob.kind == "photos",
+        )
+        .order_by(AnalysisJob.created_at.desc())
+        .limit(50)
+        .all()
+    )
+    return {"date": day.isoformat(), "jobs": [job_response(job) for job in jobs]}
 
 
 @router.post(
@@ -378,6 +414,7 @@ def upload_photos(
     settings: SettingsDep,
     files: Annotated[list[UploadFile], File()],
     meal_type: Annotated[str, Form()] = "lunch",
+    request_id: Annotated[str | None, Form(max_length=36)] = None,
 ):
     if not settings.ai_api_key.get_secret_value() or not settings.ai_model:
         raise HTTPException(503, "ИИ не настроен")
@@ -390,9 +427,47 @@ def upload_photos(
     for file in files:
         content = file.file.read(settings.max_upload_mb * 1024 * 1024 + 1)
         validated.append((content, validate_image(content, settings)))
+    try:
+        job_id = str(uuid.UUID(request_id)) if request_id else str(uuid.uuid4())
+    except ValueError:
+        raise HTTPException(422, "Некорректный идентификатор отправки") from None
     record = owned_record(db, user, date, settings, True)
+    # Serialize retries for this request ID. Lock after get_or_create_record,
+    # whose first creation commits its own transaction.
+    lock_key = int.from_bytes(
+        hashlib.sha256(("upload:" + job_id).encode()).digest()[:8], signed=True
+    )
+    db.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": lock_key})
+    existing = db.get(AnalysisJob, job_id)
+    if existing is not None:
+        if (
+            existing.user_id != user.id
+            or existing.daily_record_id != record.id
+            or existing.kind != "photos"
+            or existing.meal_type != meal_type
+        ):
+            raise HTTPException(409, "Идентификатор уже использован другой отправкой")
+        try:
+            old_hashes = sorted(
+                hashlib.sha256(
+                    photo_path(photo.path, settings).read_bytes()
+                ).hexdigest()
+                for photo in existing.photos
+            )
+        except (HTTPException, OSError):
+            raise HTTPException(
+                409, "Не удалось восстановить прежнюю отправку"
+            ) from None
+        new_hashes = sorted(
+            hashlib.sha256(content).hexdigest() for content, _extension in validated
+        )
+        if old_hashes != new_hashes:
+            raise HTTPException(
+                409, "Идентификатор уже использован другим пакетом фото"
+            )
+        return job_response(existing)
     job = AnalysisJob(
-        id=str(uuid.uuid4()),
+        id=job_id,
         user_id=user.id,
         daily_record_id=record.id,
         kind="photos",
@@ -407,11 +482,18 @@ def upload_photos(
                 )
             )
         return enqueue_job(db, job, settings)
-    except Exception:
-        # Retain a persisted failed job and photos for diagnosis/manual entry.
+    except Exception as failure:
+        # Retain persisted queue failures, but clean files from an uncommitted upload.
         if job not in db:
             for photo in job.photos:
-                (settings.media_root / photo.path).unlink(missing_ok=True)
+                try:
+                    (settings.media_root / photo.path).unlink(missing_ok=True)
+                except OSError:
+                    pass
+        if isinstance(failure, OSError):
+            raise HTTPException(
+                503, "Не удалось сохранить фотографии. Попробуйте позже."
+            ) from None
         raise
 
 

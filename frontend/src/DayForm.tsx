@@ -5,6 +5,7 @@ import { draftForDay, saveDay, validateDay } from './diary';
 import type { DailyRecord, DayDraft, DayErrors } from './diary';
 export default function DayForm({
   base,
+  locked,
   token,
   date,
   today,
@@ -17,6 +18,7 @@ export default function DayForm({
   onExpired,
 }: {
   base: string;
+  locked: boolean;
   token: string;
   date: string;
   today: string;
@@ -41,7 +43,7 @@ export default function DayForm({
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || locked) return;
     const result = validateDay(date, today, draft);
     setErrors(result.errors);
     setError('');
@@ -102,7 +104,7 @@ export default function DayForm({
               inputMode={inputMode}
               maxLength={32}
               value={draft[key]}
-              disabled={busy}
+              disabled={busy || locked}
               onChange={(event) => change(key, event.target.value)}
               aria-invalid={!!errors[key]}
               aria-describedby={errors[key] ? `${key}-error` : undefined}
@@ -123,7 +125,7 @@ export default function DayForm({
           rows={3}
           maxLength={5000}
           value={draft.wellbeing}
-          disabled={busy}
+          disabled={busy || locked}
           onChange={(event) => change('wellbeing', event.target.value)}
           aria-invalid={!!errors.wellbeing}
           aria-describedby="wellbeing-hint"
@@ -144,10 +146,10 @@ export default function DayForm({
         </p>
       )}
       <div className="form-actions">
-        <button className="primary" disabled={busy || !dirty}>
+        <button className="primary" disabled={busy || locked || !dirty}>
           {busy ? 'Сохраняем…' : 'Сохранить день'}
         </button>
-        <button type="button" className="secondary" disabled={busy} onClick={onCancel}>
+        <button type="button" className="secondary" disabled={busy || locked} onClick={onCancel}>
           Отменить
         </button>
       </div>

@@ -227,3 +227,30 @@ textarea:disabled { background: #f0f3ec; }
  .diary-actions button { font-size: 12px; padding: 10px 12px; }
 }
 @media (max-width: 480px) { .day-inputs { grid-template-columns: 1fr; gap: 0; } }
+.photo-section { border-top: 1px solid #dce5d5; margin-top: 28px; padding-top: 16px; }
+.photo-picker { border: 1px dashed #aabf97; border-radius: 12px; background: #f7faf2; padding: 16px; margin-bottom: 18px; }
+.photo-picker label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.photo-picker input { padding: 4px 0; border: 0; background: transparent; font-size: 12px; min-height: 32px; }
+.photo-picker input::file-selector-button { border: 1px solid #b5c7a3; border-radius: 7px; background: #e8efdf; color: #31523b; padding: 8px 10px; font: inherit; margin-right: 8px; cursor: pointer; }
+.photo-previews { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; list-style: none; padding: 0; margin: 16px 0; }
+.photo-previews li { min-width: 0; border: 1px solid #e0e7d7; border-radius: 9px; padding: 7px; }
+.photo-previews img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: #eff3e8; font-size: 10px; color: #667b58; }
+.photo-previews li > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; margin: 7px 0; }
+.photo-previews .text-button { font-size: 11px; }
+.analysis-history { margin-top: 22px; }
+.analysis-card { padding: 17px; border: 1px solid #dce5d4; border-radius: 12px; margin-top: 12px; }
+.analysis-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.analysis-heading strong { font-size: 13px; }
+.analysis-heading time { font-size: 11px; color: #7a896f; }
+.analysis-card.running, .analysis-card.pending { background: #f4f7ed; }
+.analysis-card.failed { border-color: #e7caba; background: #fff9f4; }
+.analysis-card.succeeded .analysis-heading strong { color: #315a40; }
+.analysis-card > .muted, .analysis-card > .field-error { font-size: 12px; }
+.analysis-card > .text-button { font-size: 12px; }
+.meal-list li.meal-result { display: block; }
+.meal-result > div { display: flex; gap: 12px; justify-content: space-between; align-items: baseline; }
+.meal-result strong { font-size: 14px; overflow-wrap: anywhere; }
+.meal-source { font-size: 10px; background: #edf2e6; color: #6b7e5e; padding: 4px 7px; border-radius: 20px; white-space: nowrap; }
+.meal-result > p { margin: 9px 0; font-size: 13px; }
+.meal-result > p.field-hint { font-size: 11px; line-height: 1.7; color: #718265; }
+@media (max-width:480px) { .photo-previews { grid-template-columns: repeat(2,minmax(0,1fr)); } }
