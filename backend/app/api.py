@@ -531,11 +531,43 @@ def get_photo(photo_id: str, user: CurrentUser, db: DB, settings: SettingsDep):
 
 @router.post("/recommendations", status_code=202, tags=["Recommendations"])
 def request_recommendations(
-    date: str, user: CurrentUser, db: DB, settings: SettingsDep
+    date: str,
+    user: CurrentUser,
+    db: DB,
+    settings: SettingsDep,
+    request_id: uuid.UUID | None = None,
 ):
     if not settings.ai_api_key.get_secret_value() or not settings.ai_model:
         raise HTTPException(503, "ИИ не настроен")
     record = owned_record(db, user, date, settings)
+    job_id = str(request_id or uuid.uuid4())
+    # Share the request-ID lock with photo uploads: both use the same job primary key.
+    lock_key = int.from_bytes(
+        hashlib.sha256(("upload:" + job_id).encode()).digest()[:8], signed=True
+    )
+    db.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": lock_key})
+    db.query(DailyRecord).filter(DailyRecord.id == record.id).with_for_update().one()
+    existing = db.get(AnalysisJob, job_id)
+    if existing:
+        if (
+            existing.user_id != user.id
+            or existing.daily_record_id != record.id
+            or existing.kind != "recommendations"
+        ):
+            raise HTTPException(409, "Идентификатор уже использован другой отправкой")
+        return job_response(existing)
+    active = (
+        db.query(AnalysisJob)
+        .filter(
+            AnalysisJob.daily_record_id == record.id,
+            AnalysisJob.kind == "recommendations",
+            AnalysisJob.status.in_(("pending", "running")),
+        )
+        .order_by(AnalysisJob.created_at.desc())
+        .first()
+    )
+    if active:
+        return job_response(active)
     if (
         not record.meals
         or calculate_daily_norm(user.profile, get_active_goal(db, user.id), record)
@@ -545,7 +577,7 @@ def request_recommendations(
     return enqueue_job(
         db,
         AnalysisJob(
-            id=str(uuid.uuid4()),
+            id=job_id,
             user_id=user.id,
             daily_record_id=record.id,
             kind="recommendations",
@@ -569,8 +601,21 @@ def get_recommendations(date: str, user: CurrentUser, db: DB, settings: Settings
         .order_by(Recommendation.created_at.desc())
         .first()
     )
-    stale = bool(
-        latest and latest.created_at < max(record.updated_at, user.profile.updated_at)
+    context_updated_at = (
+        max(record.updated_at, user.profile.updated_at)
+        if user.profile
+        else record.updated_at
+    )
+    stale = bool(latest and latest.created_at < context_updated_at)
+    latest_job = (
+        db.query(AnalysisJob)
+        .filter(
+            AnalysisJob.user_id == user.id,
+            AnalysisJob.daily_record_id == record.id,
+            AnalysisJob.kind == "recommendations",
+        )
+        .order_by(AnalysisJob.created_at.desc())
+        .first()
     )
     return {
         "date": date,
@@ -578,4 +623,9 @@ def get_recommendations(date: str, user: CurrentUser, db: DB, settings: Settings
         "stale": stale,
         "ai_generated": bool(latest and not latest.is_fallback),
         "fallback": bool(latest and latest.is_fallback),
+        "created_at": latest.created_at.replace(tzinfo=timezone.utc)
+        if latest
+        else None,
+        "context_updated_at": context_updated_at.replace(tzinfo=timezone.utc),
+        "job": job_response(latest_job) if latest_job else None,
     }

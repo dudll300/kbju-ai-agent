@@ -7,6 +7,7 @@ import { monthDays, moveMonth } from './calendar';
 import DayForm from './DayForm';
 import PhotoAnalysis from './PhotoAnalysis';
 import MealCard from './MealCard';
+import Recommendations from './Recommendations';
 
 export default function Diary({
   base,
@@ -334,6 +335,12 @@ export default function Diary({
                 {record ? 'Редактировать день' : 'Заполнить день'}
               </button>
             )}
+            <Recommendations
+              key={`recommendations:${selected}`}
+              base={base} token={token} date={selected} record={record} locked={busy}
+              unsaved={!!drafts[selected] && JSON.stringify(drafts[selected]) !== JSON.stringify(draftForDay(record))}
+              onBusy={dayBusy} onExpired={onExpired}
+            />
             <PhotoAnalysis
               key={`photo-analysis:${selected}`}
               base={base}
