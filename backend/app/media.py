@@ -34,7 +34,15 @@ def save_image(content, extension, settings):
     root = settings.media_root.resolve()
     root.mkdir(parents=True, exist_ok=True)
     name = uuid.uuid4().hex + extension
-    (root / name).write_bytes(content)
+    path = root / name
+    try:
+        path.write_bytes(content)
+    except OSError:
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
     return name
 
 
