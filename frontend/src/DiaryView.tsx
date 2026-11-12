@@ -6,6 +6,7 @@ import type { DailyRecord, DayDraft } from './diary';
 import { monthDays, moveMonth } from './calendar';
 import DayForm from './DayForm';
 import PhotoAnalysis from './PhotoAnalysis';
+import MealCard from './MealCard';
 
 export default function Diary({
   base,
@@ -274,21 +275,17 @@ export default function Diary({
                 {record.meals.length ? (
                   <ul className="meal-list">
                     {record.meals.map((meal) => (
-                      <li key={meal.id} className="meal-result">
-                        <div>
-                          <strong>{meal.dish_name}</strong>
-                          <span className="meal-source">
-                            {meal.is_manual ? 'Вручную' : 'Оценка ИИ'}
-                          </span>
-                        </div>
-                        <p>
-                          {Math.round(meal.weight_g)} г · {Math.round(meal.calories)} ккал
-                        </p>
-                        <p className="field-hint">
-                          Белки {Math.round(meal.protein)} г · Жиры {Math.round(meal.fat)} г ·
-                          Углеводы {Math.round(meal.carbs)} г
-                        </p>
-                      </li>
+                      <MealCard
+                        key={`${selected}:${meal.id}`}
+                        meal={meal}
+                        date={selected}
+                        base={base}
+                        token={token}
+                        locked={busy}
+                        onBusy={dayBusy}
+                        onSaved={receiveRecord}
+                        onExpired={onExpired}
+                      />
                     ))}
                   </ul>
                 ) : (
