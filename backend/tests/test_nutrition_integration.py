@@ -604,3 +604,65 @@ def test_oidc_callback_requires_browser_state_and_keeps_local_identity(
         ).status_code
         == 409
     )
+
+
+def test_photo_submission_retry_is_idempotent_and_content_bound(domain):
+    client, headers, day, settings = domain
+    request_id = str(uuid.uuid4())
+
+    def send(contents=image(), meal_type="lunch"):
+        return client.post(
+            f"/daily-records/{day}/analyze-photo",
+            headers=headers,
+            data={"request_id": request_id, "meal_type": meal_type},
+            files=[("files", ("food.png", contents, "image/png"))],
+        )
+
+    first = send()
+    assert first.status_code == 202, first.text
+    second = send()
+    assert second.status_code == 202, second.text
+    assert first.json()["id"] == second.json()["id"] == request_id
+    history = client.get(f"/daily-records/{day}/analysis-jobs", headers=headers).json()
+    assert len(history["jobs"]) == 1
+    assert send(meal_type="dinner").status_code == 409
+    output = io.BytesIO()
+    Image.new("RGB", (8, 8), (250, 30, 30)).save(output, format="PNG")
+    assert send(output.getvalue()).status_code == 409
+
+
+def test_job_history_is_private_and_timestamps_are_utc(domain):
+    client, headers, day, settings = domain
+    job = upload(client, headers, day).json()
+    assert job["created_at"].endswith("+00:00")
+    email = uuid.uuid4().hex + "@example.com"
+    client.post("/auth/register", json={"email": email, "password": "Password123!"})
+    token = client.post(
+        "/auth/login", data={"username": email, "password": "Password123!"}
+    ).json()["access_token"]
+    other = {"Authorization": "Bearer " + token}
+    assert (
+        client.get(f"/daily-records/{day}/analysis-jobs", headers=other).json()["jobs"]
+        == []
+    )
+    assert client.get("/analysis-jobs/" + job["id"], headers=other).status_code == 404
+    own = client.get("/analysis-jobs/" + job["id"], headers=headers).json()
+    assert own["day"]["updated_at"].endswith("+00:00")
+
+
+def test_storage_failure_is_safe_and_does_not_enqueue(domain, monkeypatch):
+    client, headers, day, settings = domain
+
+    def full(*args):
+        raise OSError("private storage path")
+
+    monkeypatch.setattr("app.api.save_image", full)
+    response = upload(client, headers, day)
+    assert response.status_code == 503
+    assert "private storage" not in response.text
+    assert (
+        client.get(f"/daily-records/{day}/analysis-jobs", headers=headers).json()[
+            "jobs"
+        ]
+        == []
+    )

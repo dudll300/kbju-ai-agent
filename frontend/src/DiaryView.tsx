@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ApiError } from './auth';
-import { draftForDay, getDiary } from './diary';
+import { draftForDay, getDiary, newerRecord } from './diary';
 import type { DailyRecord, DayDraft } from './diary';
 import { monthDays, moveMonth } from './calendar';
 import DayForm from './DayForm';
+import PhotoAnalysis from './PhotoAnalysis';
 
 export default function Diary({
   base,
@@ -61,12 +62,19 @@ export default function Diary({
     month: 'long',
     year: 'numeric',
   });
-  function saved(record: DailyRecord) {
-    setRecords((previous) =>
-      [...previous.filter((item) => item.date !== record.date), record].sort((a, b) =>
+  const receiveRecord = useCallback((record: DailyRecord) => {
+    setRecords((previous) => {
+      const latest = newerRecord(
+        previous.find((item) => item.date === record.date),
+        record,
+      );
+      return [...previous.filter((item) => item.date !== record.date), latest].sort((a, b) =>
         b.date.localeCompare(a.date),
-      ),
-    );
+      );
+    });
+  }, []);
+  function saved(record: DailyRecord) {
+    receiveRecord(record);
     setDrafts((previous) => {
       const copy = { ...previous };
       delete copy[record.date];
@@ -266,9 +274,20 @@ export default function Diary({
                 {record.meals.length ? (
                   <ul className="meal-list">
                     {record.meals.map((meal) => (
-                      <li key={meal.id}>
-                        <span>{meal.dish_name}</span>
-                        <span>{Math.round(meal.calories)} ккал</span>
+                      <li key={meal.id} className="meal-result">
+                        <div>
+                          <strong>{meal.dish_name}</strong>
+                          <span className="meal-source">
+                            {meal.is_manual ? 'Вручную' : 'Оценка ИИ'}
+                          </span>
+                        </div>
+                        <p>
+                          {Math.round(meal.weight_g)} г · {Math.round(meal.calories)} ккал
+                        </p>
+                        <p className="field-hint">
+                          Белки {Math.round(meal.protein)} г · Жиры {Math.round(meal.fat)} г ·
+                          Углеводы {Math.round(meal.carbs)} г
+                        </p>
                       </li>
                     ))}
                   </ul>
@@ -286,7 +305,7 @@ export default function Diary({
             )}
             {drafts[selected] ? (
               <DayForm
-                key={selected}
+                key={`day-form:${selected}`}
                 base={base}
                 token={token}
                 date={selected}
@@ -304,10 +323,12 @@ export default function Diary({
                 }
                 onBusy={dayBusy}
                 onExpired={onExpired}
+                locked={busy}
               />
             ) : (
               <button
                 className="primary"
+                disabled={busy}
                 onClick={() => {
                   setNotice('');
                   setDrafts((previous) => ({ ...previous, [selected]: draftForDay(record) }));
@@ -316,6 +337,20 @@ export default function Diary({
                 {record ? 'Редактировать день' : 'Заполнить день'}
               </button>
             )}
+            <PhotoAnalysis
+              key={`photo-analysis:${selected}`}
+              base={base}
+              token={token}
+              date={selected}
+              locked={busy}
+              unsaved={
+                !!drafts[selected] &&
+                JSON.stringify(drafts[selected]) !== JSON.stringify(draftForDay(record))
+              }
+              onBusy={dayBusy}
+              onRecord={receiveRecord}
+              onExpired={onExpired}
+            />
           </section>
         </div>
       )}

@@ -3,13 +3,25 @@ export type Nutrition = { calories: number; protein: number; fat: number; carbs:
 export type DailyRecord = {
   id: number;
   date: string;
+  updated_at: string;
   weight_kg: number | null;
   steps: number | null;
   pulse_min: number | null;
   pulse_avg: number | null;
   pulse_max: number | null;
   wellbeing: string | null;
-  meals: { id: number; dish_name: string; calories: number }[];
+  meals: {
+    id: number;
+    dish_name: string;
+    calories: number;
+    weight_g: number;
+    protein: number;
+    fat: number;
+    carbs: number;
+    meal_type: string | null;
+    is_manual: boolean;
+    photo_url: string | null;
+  }[];
   statistics: { consumed: Nutrition; norm: Nutrition | null; balance: Nutrition | null };
 };
 export type DayDraft = {
@@ -48,6 +60,8 @@ export function parseRecord(value: unknown): DailyRecord {
   if (
     !object(value) ||
     typeof value.id !== 'number' ||
+    typeof value.updated_at !== 'string' ||
+    !Number.isFinite(Date.parse(value.updated_at)) ||
     !validDate(value.date) ||
     !['weight_kg', 'steps', 'pulse_min', 'pulse_avg', 'pulse_max'].every(
       (key) =>
@@ -60,8 +74,11 @@ export function parseRecord(value: unknown): DailyRecord {
         object(meal) &&
         typeof meal.id === 'number' &&
         typeof meal.dish_name === 'string' &&
-        typeof meal.calories === 'number' &&
-        Number.isFinite(meal.calories),
+        ['calories', 'weight_g', 'protein', 'fat', 'carbs'].every(
+          (key) => typeof meal[key] === 'number' && Number.isFinite(meal[key]) && meal[key] >= 0,
+        ) &&
+        typeof meal.is_manual === 'boolean' &&
+        (meal.photo_url === null || typeof meal.photo_url === 'string'),
     ) ||
     !object(value.statistics) ||
     !nutrition(value.statistics.consumed) ||
@@ -177,4 +194,9 @@ export async function saveDay(
       );
     throw error;
   }
+}
+
+/** Ignore a delayed job response that predates a confirmed edit of the day. */
+export function newerRecord(current: DailyRecord | undefined, incoming: DailyRecord): DailyRecord {
+  return current && current.updated_at > incoming.updated_at ? current : incoming;
 }
