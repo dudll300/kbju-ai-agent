@@ -6,6 +6,7 @@ const blank = draftForDay();
 const record = {
   id: 1,
   date: '2026-11-11',
+  updated_at: '2026-11-11T10:00:00.000000+00:00',
   weight_kg: 72.5,
   steps: 0,
   pulse_min: 50,
