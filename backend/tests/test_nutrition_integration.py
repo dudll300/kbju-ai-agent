@@ -474,6 +474,14 @@ def test_real_celery_worker_analyzes_photo_batch_via_redis(
         },
     )
     client.app.state.settings = settings
+    # Celery's environment variables override the producer constructor's URLs.
+    # Keep the test producer and its worker on the same isolated broker/backend.
+    monkeypatch.setenv(
+        "CELERY_BROKER_URL", settings.celery_broker_url.get_secret_value()
+    )
+    monkeypatch.setenv(
+        "CELERY_RESULT_BACKEND", settings.celery_result_backend.get_secret_value()
+    )
     # Undo this fixture's producer stub for the end-to-end check.
     import importlib
 
@@ -666,3 +674,39 @@ def test_storage_failure_is_safe_and_does_not_enqueue(domain, monkeypatch):
         ]
         == []
     )
+
+
+def test_meal_edit_response_contains_consistent_day_without_losing_context(domain):
+    client, headers, day, settings = domain
+    first = add_meal(client, headers, day)["meal"]
+    second = add_meal(client, headers, day)["meal"]
+    before = client.get(f"/daily-records/{day}", headers=headers).json()
+    values = {
+        "weight_g": 125.5,
+        "calories": 0,
+        "protein": 0,
+        "fat": 0.5,
+        "carbs": 10.25,
+    }
+    response = client.put(f"/meals/{first['id']}", headers=headers, json=values)
+    assert response.status_code == 200
+    result = response.json()
+    record = result["day"]
+    assert record["date"] == day
+    assert record["statistics"] == result["statistics"]
+    assert record["updated_at"] > before["updated_at"]
+    assert record["steps"] == before["steps"] == 0
+    assert record["weight_kg"] == before["weight_kg"]
+    edited = next(m for m in record["meals"] if m["id"] == first["id"])
+    assert edited == result["meal"]
+    assert edited["is_manual"] is True
+    for key, value in values.items():
+        assert edited[key] == value
+    assert next(m for m in record["meals"] if m["id"] == second["id"]) == second
+    assert client.get(f"/daily-records/{day}", headers=headers).json() == record
+    for bad in [{"weight_g": 0}, {"calories": -1}, {"protein": 1001}, {"carbs": None}]:
+        assert (
+            client.put(f"/meals/{first['id']}", headers=headers, json=bad).status_code
+            == 422
+        )
+    assert client.get(f"/daily-records/{day}", headers=headers).json() == record

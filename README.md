@@ -14,6 +14,7 @@ Raspberry Pi и автомат выдачи исключены. Веб-клие�
 [Профиль, цели и суточная норма](docs/web-profile-goals.md).
 [Дневные показатели и проверки](docs/web-daily-records.md).
 [Фото, фоновый анализ и проверки](docs/web-photo-analysis.md).
+[Ручная правка блюд и пересчёт итогов](docs/web-meal-correction.md).
 
 ## Требования
 
