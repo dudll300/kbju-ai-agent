@@ -15,6 +15,7 @@ Raspberry Pi и автомат выдачи исключены. Веб-клие�
 [Дневные показатели и проверки](docs/web-daily-records.md).
 [Фото, фоновый анализ и проверки](docs/web-photo-analysis.md).
 [Ручная правка блюд и пересчёт итогов](docs/web-meal-correction.md).
+[Рекомендации по данным дня](docs/web-recommendations.md).
 
 ## Требования
 

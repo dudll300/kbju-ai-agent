@@ -254,3 +254,9 @@ textarea:disabled { background: #f0f3ec; }
 .meal-result > p { margin: 9px 0; font-size: 13px; }
 .meal-result > p.field-hint { font-size: 11px; line-height: 1.7; color: #718265; }
 @media (max-width:480px) { .photo-previews { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+.recommendations-section { margin-top: 2rem; border-top: 1px solid #dfe6d7; padding-top: 1.25rem; }
+.advice-content { overflow-wrap: anywhere; }
+.advice-content li { margin: .4rem 0; }
+.recipe-card { margin: .75rem 0; padding: .8rem; border: 1px solid #dfe6d7; border-radius: .75rem; }
+.recipe-card summary { cursor: pointer; font-weight: 600; }

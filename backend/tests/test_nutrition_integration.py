@@ -710,3 +710,87 @@ def test_meal_edit_response_contains_consistent_day_without_losing_context(domai
             == 422
         )
     assert client.get(f"/daily-records/{day}", headers=headers).json() == record
+
+
+def test_recommendation_requests_reuse_id_and_active_job(domain, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    client, headers, day, settings = domain
+    add_meal(client, headers, day)
+    ids = [str(uuid.uuid4()), str(uuid.uuid4())]
+
+    def request_job(request_id):
+        response = client.post(
+            "/recommendations",
+            params={"date": day, "request_id": request_id},
+            headers=headers,
+        )
+        assert response.status_code == 202, response.text
+        return response.json()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        jobs = list(pool.map(request_job, ids))
+    assert jobs[0]["id"] == jobs[1]["id"]
+    accepted = jobs[0]["id"]
+    assert request_job(accepted)["id"] == accepted
+    state = client.get("/recommendations", params={"date": day}, headers=headers).json()
+    assert state["job"]["id"] == accepted
+    assert state["recommendation"] is None
+    assert state["context_updated_at"].endswith("Z") or state[
+        "context_updated_at"
+    ].endswith("+00:00")
+    monkeypatch.setattr(
+        ai,
+        "generate_recommendations",
+        lambda *args: {"content": {"summary": "совет"}, "raw_response": "{}"},
+    )
+    process_job(accepted, settings)
+    assert request_job(accepted)["status"] == "succeeded"
+    assert request_job(str(uuid.uuid4()))["id"] != accepted
+    assert (
+        client.post(
+            "/recommendations",
+            params={"date": day, "request_id": "bad"},
+            headers=headers,
+        ).status_code
+        == 422
+    )
+
+
+def test_recommendation_fallback_and_stale_snapshot_are_explicit(domain, monkeypatch):
+    client, headers, day, settings = domain
+    meal = add_meal(client, headers, day)["meal"]
+
+    def failed_provider(*args):
+        raise ai.AIServiceError("test provider unavailable", 502)
+
+    monkeypatch.setattr(ai, "generate_recommendations", failed_provider)
+    job = client.post("/recommendations", params={"date": day}, headers=headers).json()
+    process_job(job["id"], settings)
+    state = client.get("/recommendations", params={"date": day}, headers=headers).json()
+    assert state["fallback"] is True
+    assert state["ai_generated"] is False
+    assert state["recommendation"]["recipes"]
+    assert state["created_at"] is not None
+    assert state["stale"] is False
+    client.put(f"/meals/{meal['id']}", headers=headers, json={"calories": 100})
+    assert (
+        client.get("/recommendations", params={"date": day}, headers=headers).json()[
+            "stale"
+        ]
+        is True
+    )
+
+    def changing_provider(*args):
+        client.put(f"/daily-records/{day}", headers=headers, json={"steps": 1234})
+        return {"content": {"summary": "old snapshot"}, "raw_response": "{}"}
+
+    monkeypatch.setattr(ai, "generate_recommendations", changing_provider)
+    job = client.post("/recommendations", params={"date": day}, headers=headers).json()
+    process_job(job["id"], settings)
+    assert (
+        client.get("/recommendations", params={"date": day}, headers=headers).json()[
+            "stale"
+        ]
+        is True
+    )
