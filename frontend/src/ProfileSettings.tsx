@@ -341,7 +341,7 @@ export default function AccountArea({
   token,
   onExpired,
   children,
-}: Connection & { children: (summary: ReactNode) => ReactNode }) {
+}: Connection & { children: (summary: ReactNode, onBusy: (busy: boolean) => void) => ReactNode }) {
   const [data, setData] = useState<ProfileResponse | null>(null);
   const [goal, setGoal] = useState<Goal | null>(null);
   const [loading, setLoading] = useState(true);
@@ -511,7 +511,7 @@ export default function AccountArea({
           {ready && goal && summary}
         </main>
       ) : (
-        children(summary)
+        children(summary, setSaving)
       )}
     </>
   );

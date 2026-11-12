@@ -13,16 +13,6 @@ export type TokenResponse = {
   user_id: number;
   email: string;
 };
-export type DailyRecord = {
-  id: number;
-  date: string;
-  weight_kg: number | null;
-  steps: number | null;
-  pulse_avg: number | null;
-  wellbeing: string | null;
-  meals: { id: number; dish_name: string; calories: number }[];
-  statistics: { consumed: { calories: number; protein: number; fat: number; carbs: number } };
-};
 const storageKey = 'nutriai.access-token';
 
 export async function requestJson(
@@ -105,19 +95,6 @@ export async function getUser(base: string, token: string, signal?: AbortSignal)
     throw new ApiError('Не удалось загрузить аккаунт. Попробуйте ещё раз.', 0);
   }
   return { id: data.id, email: data.email };
-}
-export async function getHistory(
-  base: string,
-  token: string,
-  signal?: AbortSignal,
-): Promise<DailyRecord[]> {
-  const data = await requestJson(base, '/daily-records', {
-    headers: { Authorization: `Bearer ${token}` },
-    signal,
-  });
-  if (!object(data) || !Array.isArray(data.records))
-    throw new ApiError('Не удалось загрузить дневник.', 0);
-  return data.records as DailyRecord[];
 }
 export async function externalLoginAvailable(base: string, signal?: AbortSignal): Promise<boolean> {
   const data = await requestJson(base, '/auth/config', { signal });
