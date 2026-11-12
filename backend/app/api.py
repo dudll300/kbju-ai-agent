@@ -321,11 +321,15 @@ def update_meal(meal_id: int, data: s.MealManualUpdate, user: CurrentUser, db: D
             raise HTTPException(422, "Значение блюда не может быть null")
         setattr(meal, key, value)
     meal.is_manual = True
-    meal.daily_record.updated_at = now_utc()
+    record = meal.daily_record
+    record.updated_at = now_utc()
     db.commit()
+    db.expire(record, ["meals"])
+    day = record_response(db, user, record)
     return {
         "meal": meal_to_dict(meal),
-        "statistics": statistics(db, user, meal.daily_record),
+        "statistics": day["statistics"],
+        "day": day,
     }
 
 
