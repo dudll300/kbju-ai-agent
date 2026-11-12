@@ -149,3 +149,60 @@ footer { margin-top: 32px; padding-bottom: 8px; }
   .dashboard { padding-top: 34px; }
 }
 @media (prefers-reduced-motion: no-preference) { button, input { transition: background-color .15s ease, border-color .15s ease; } }
+/* Profile, goal and baseline nutrition target */
+.account-nav { display: flex; gap: 8px; border-bottom: 1px solid #dce4d6; padding: 24px 0 14px; }
+.account-nav button { background: transparent; color: #687a60; }
+.account-nav button.active { background: #e6eddd; color: #294b34; }
+.account-nav button:hover:not(:disabled) { background: #e6eddd; }
+.account-nav button:disabled { cursor: wait; opacity: .65; }
+.account-notice { margin: 18px 0 0; }
+.profile-page { padding-top: 30px; }
+.profile-heading { margin-bottom: 28px; }
+.profile-heading h1 { font-size: clamp(32px,4vw,46px); margin: 12px 0; letter-spacing: -1.5px; }
+.profile-heading .muted { margin-bottom: 0; }
+.profile-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.profile-card { background: #fff; border: 1px solid #dde4d9; border-radius: 22px; padding: 30px; min-width: 0; }
+.profile-card h2 { font-size: 24px; }
+.profile-card > .eyebrow { margin: 0 0 12px; }
+.profile-card > .muted { margin-bottom: 24px; }
+.measurements { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.field-unit { font-weight: 400; color: #788774; font-size: 12px; }
+.field-error { font-size: 12px; line-height: 1.5; color: #9d3d28; margin: 8px 0 0; }
+input[aria-invalid=true], select[aria-invalid=true] { border-color: #b85139; background: #fff9f5; }
+select { font: inherit; font-size: 15px; color: #24352b; padding: 12px; width: 100%; min-height: 48px; border: 1px solid #ccd7c9; border-radius: 9px; background: #fcfdfb; }
+select:focus-visible { outline: 3px solid #91ad72; outline-offset: 3px; }
+select:disabled { background: #f0f3ec; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.goal-options { padding: 0; border: 0; margin: 0 0 22px; min-width: 0; }
+.goal-option { display: flex; align-items: flex-start; gap: 13px; border: 1px solid #dce4d6; padding: 16px; margin-bottom: 10px; border-radius: 12px; cursor: pointer; }
+.goal-option.chosen { border-color: #86a36d; background: #f0f5e9; }
+.goal-option input { margin: 4px 0 0; width: 17px; height: 17px; min-height: 17px; flex: 0 0 17px; accent-color: #315a40; }
+.goal-option strong { display: block; font-size: 14px; line-height: 1.5; font-weight: 600; }
+.goal-option small { display: block; font-size: 12px; line-height: 1.5; color: #74806c; margin-top: 4px; }
+.goal-options:disabled .goal-option { cursor: default; opacity: .6; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.norm-panel { border: 1px solid #d4dfc9; border-radius: 18px; background: #edf3e5; padding: 25px 28px; margin-bottom: 26px; }
+.profile-page > .norm-panel { margin-top: 24px; }
+.norm-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.norm-heading h2 { font-size: 20px; }
+.norm-heading .eyebrow { margin: 0 0 10px; }
+.norm-heading .muted { margin: 10px 0 0; }
+.estimate-badge { font-size: 11px; padding: 6px 10px; border-radius: 20px; background: #dfe9d4; color: #526a46; white-space: nowrap; }
+.norm-values { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; margin: 25px 0 18px; }
+.norm-values dt { font-size: 13px; color: #66795b; margin-bottom: 8px; }
+.norm-values dd { margin: 0; color: #31523b; }
+.norm-values strong { font-size: 28px; font-weight: 650; letter-spacing: -.7px; }
+.norm-values dd span { font-size: 12px; color: #718365; }
+.norm-panel .field-hint { line-height: 1.65; margin-bottom: 0; }
+@media (max-width: 900px) {
+  .profile-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .profile-card { padding: 23px; }
+  .measurements { grid-template-columns: 1fr; gap: 0; }
+  .norm-panel { padding: 22px; }
+  .norm-values { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px 16px; }
+  .norm-heading h2 { font-size: 18px; }
+  .estimate-badge { display: none; }
+  .account-nav button { font-size: 13px; padding: 10px 12px; }
+}
