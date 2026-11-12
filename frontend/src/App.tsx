@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
+import AccountArea from './ProfileSettings';
 import {
   ApiError,
   externalLogin,
@@ -225,7 +226,15 @@ function AuthForm({
   );
 }
 
-function Dashboard({ token, onExpired }: { token: string; onExpired: () => void }) {
+function Dashboard({
+  token,
+  onExpired,
+  summary,
+}: {
+  token: string;
+  onExpired: () => void;
+  summary: ReactNode;
+}) {
   const [records, setRecords] = useState<DailyRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -277,6 +286,7 @@ function Dashboard({ token, onExpired }: { token: string; onExpired: () => void 
           Сегодня
         </button>
       </div>
+      {summary}
       {loading ? (
         <p className="status-card" role="status">
           Загружаем ваш дневник…
@@ -489,7 +499,9 @@ export default function App() {
           )}
         </main>
       ) : (
-        <Dashboard key={user.id} token={token} onExpired={expireSession} />
+        <AccountArea key={user.id} base={apiBaseUrl} token={token} onExpired={expireSession}>
+          {(summary) => <Dashboard token={token} onExpired={expireSession} summary={summary} />}
+        </AccountArea>
       )}
       <footer>
         NutriAI Tracker <span aria-hidden="true">/</span> В своём ритме
