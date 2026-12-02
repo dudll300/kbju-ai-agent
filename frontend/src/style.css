@@ -238,6 +238,8 @@ textarea:disabled { background: #f0f3ec; }
 .photo-previews li > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; margin: 7px 0; }
 .photo-previews .text-button { font-size: 11px; }
 .analysis-history { margin-top: 22px; }
+.analysis-archive { margin-top: 12px; }
+.analysis-archive > summary { cursor: pointer; color: #315a40; font-size: 13px; }
 .analysis-card { padding: 17px; border: 1px solid #dce5d4; border-radius: 12px; margin-top: 12px; }
 .analysis-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .analysis-heading strong { font-size: 13px; }

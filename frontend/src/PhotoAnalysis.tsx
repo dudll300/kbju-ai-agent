@@ -113,6 +113,7 @@ export default function PhotoAnalysis({
     [loading, setLoading] = useState(true),
     [pollError, setPollError] = useState(''),
     [attempt, setAttempt] = useState(0),
+    [archiveOpen, setArchiveOpen] = useState(false),
     [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [cancellingId, setCancellingId] = useState<string | null>(null),
     [cancelError, setCancelError] = useState('');
@@ -271,6 +272,84 @@ export default function PhotoAnalysis({
       if (!controller.signal.aborted) setUploading(false);
     }
   }
+  function renderJob(job: PhotoJob) {
+    return (
+      <article className={`analysis-card ${job.status}`} data-job-id={job.id} key={job.id}>
+        <div className="analysis-heading">
+          <strong>{labels[job.status]}</strong>
+          <time dateTime={job.created_at}>
+            {new Date(job.created_at).toLocaleTimeString('ru-RU', {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </time>
+        </div>
+        <p className="field-hint">
+          {mealTypes.find((item) => item.value === job.meal_type)?.label} · Фото:{' '}
+          {job.photos.length}
+        </p>
+        {job.status === 'pending' && (
+          <p className="muted">Фото сохранены. Ожидаем начала обработки.</p>
+        )}
+        {job.status === 'running' && (
+          <p className="muted">
+            Подбираем оценку блюда, порции и КБЖУ. Можно перейти к другой дате.
+          </p>
+        )}
+        {isActivePhotoJob(job) &&
+          Date.now() - Date.parse(job.created_at) > 15000 && (
+            <p className="field-hint">
+              Обработка занимает больше времени. Можно вернуться к этому дню позже.
+            </p>
+          )}
+        {job.status === 'succeeded' && <p className="muted">Результат сохранён в дневнике.</p>}
+        {job.status === 'cancelled' && <p className="muted">Блюда не добавлены в дневник.</p>}
+        {job.status === 'failed' && (
+          <p className="field-error">
+            {job.error ??
+              'Фото не удалось проанализировать. Для нового анализа выберите фотографии повторно.'}
+          </p>
+        )}
+        <div className="form-actions">
+          {isActivePhotoJob(job) && (
+            <button
+              type="button"
+              className="text-button"
+              disabled={cancellingId !== null}
+              onClick={() => void cancel(job.id)}
+            >
+              {cancellingId === job.id ? 'Отменяем…' : 'Отменить анализ'}
+            </button>
+          )}
+          <button
+            className="text-button"
+            onClick={() =>
+              setExpanded((previous) => ({ ...previous, [job.id]: !previous[job.id] }))
+            }
+          >
+            {expanded[job.id] ? 'Скрыть фото' : 'Показать фото'}
+          </button>
+        </div>
+        {expanded[job.id] && (
+          <div className="photo-previews stored-photos">
+            {job.photos.map((photo) => (
+              <PrivatePhoto
+                key={photo.id}
+                base={base}
+                token={token}
+                url={photo.url}
+                onExpired={onExpired}
+              />
+            ))}
+          </div>
+        )}
+      </article>
+    );
+  }
+  const latestJob = jobs[0];
+  const isArchived = (job: PhotoJob) =>
+    job !== latestJob && (job.status === 'failed' || job.status === 'cancelled');
+  const archivedJobs = jobs.filter(isArchived);
   const disabled = locked || uploading;
   return (
     <section className="photo-section" aria-labelledby="photo-title">
@@ -400,78 +479,17 @@ export default function PhotoAnalysis({
             {pollError}
           </p>
         )}
-        {jobs.map((job) => (
-          <article className={`analysis-card ${job.status}`} data-job-id={job.id} key={job.id}>
-            <div className="analysis-heading">
-              <strong>{labels[job.status]}</strong>
-              <time dateTime={job.created_at}>
-                {new Date(job.created_at).toLocaleTimeString('ru-RU', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
-              </time>
-            </div>
-            <p className="field-hint">
-              {mealTypes.find((item) => item.value === job.meal_type)?.label} · Фото:{' '}
-              {job.photos.length}
-            </p>
-            {job.status === 'pending' && (
-              <p className="muted">Фото сохранены. Ожидаем начала обработки.</p>
-            )}
-            {job.status === 'running' && (
-              <p className="muted">
-                Подбираем оценку блюда, порции и КБЖУ. Можно перейти к другой дате.
-              </p>
-            )}
-            {isActivePhotoJob(job) &&
-              Date.now() - Date.parse(job.created_at) > 15000 && (
-                <p className="field-hint">
-                  Обработка занимает больше времени. Можно вернуться к этому дню позже.
-                </p>
-              )}
-            {job.status === 'succeeded' && <p className="muted">Результат сохранён в дневнике.</p>}
-            {job.status === 'cancelled' && <p className="muted">Блюда не добавлены в дневник.</p>}
-            {job.status === 'failed' && (
-              <p className="field-error">
-                {job.error ??
-                  'Фото не удалось проанализировать. Для нового анализа выберите фотографии повторно.'}
-              </p>
-            )}
-            <div className="form-actions">
-              {isActivePhotoJob(job) && (
-                <button
-                  type="button"
-                  className="text-button"
-                  disabled={cancellingId !== null}
-                  onClick={() => void cancel(job.id)}
-                >
-                  {cancellingId === job.id ? 'Отменяем…' : 'Отменить анализ'}
-                </button>
-              )}
-              <button
-                className="text-button"
-                onClick={() =>
-                  setExpanded((previous) => ({ ...previous, [job.id]: !previous[job.id] }))
-                }
-              >
-                {expanded[job.id] ? 'Скрыть фото' : 'Показать фото'}
-              </button>
-            </div>
-            {expanded[job.id] && (
-              <div className="photo-previews stored-photos">
-                {job.photos.map((photo) => (
-                  <PrivatePhoto
-                    key={photo.id}
-                    base={base}
-                    token={token}
-                    url={photo.url}
-                    onExpired={onExpired}
-                  />
-                ))}
-              </div>
-            )}
-          </article>
-        ))}
+        {jobs.filter((job) => !isArchived(job)).map(renderJob)}
+        {archivedJobs.length > 0 && (
+          <details
+            className="analysis-archive"
+            open={archiveOpen}
+            onToggle={(event) => setArchiveOpen(event.currentTarget.open)}
+          >
+            <summary>Неудачные и отменённые анализы ({archivedJobs.length})</summary>
+            {archiveOpen && archivedJobs.map(renderJob)}
+          </details>
+        )}
       </div>
     </section>
   );
