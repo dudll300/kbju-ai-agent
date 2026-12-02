@@ -246,7 +246,7 @@ textarea:disabled { background: #f0f3ec; }
 .analysis-card.failed { border-color: #e7caba; background: #fff9f4; }
 .analysis-card.succeeded .analysis-heading strong { color: #315a40; }
 .analysis-card > .muted, .analysis-card > .field-error { font-size: 12px; }
-.analysis-card > .text-button { font-size: 12px; }
+.analysis-card > .form-actions .text-button { font-size: 12px; }
 .meal-list li.meal-result { display: block; }
 .meal-result > div { display: flex; gap: 12px; justify-content: space-between; align-items: baseline; }
 .meal-result strong { font-size: 14px; overflow-wrap: anywhere; }
