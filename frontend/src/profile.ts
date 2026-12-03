@@ -122,7 +122,7 @@ export function validateProfile(draft: ProfileDraft): {
     if (!raw) errors[key] = `Укажите ${label}.`;
     else if (!/^[+-]?\d+(?:[.,]\d+)?$/.test(raw) || !Number.isFinite(value))
       errors[key] = 'Введите число.';
-    else if (key === 'age' && false)
+    else if (key === 'age' && !Number.isInteger(value))
       errors[key] = 'Возраст должен быть целым числом.';
     else if (value < min || value > max) errors[key] = `Допустимый диапазон: от ${min} до ${max}.`;
     else values[key] = value;
