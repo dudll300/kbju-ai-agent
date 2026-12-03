@@ -1,0 +1,43 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+stages:
+  - build
+  - test
+
+.frontend:
+  image: node:24.22.0-bookworm-slim
+  before_script:
+    - cd frontend
+    - npm ci
+
+frontend_build:
+  extends: .frontend
+  stage: build
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/dist/
+    expire_in: 1 week
+
+frontend_tests:
+  extends: .frontend
+  stage: test
+  dependencies: []
+  script:
+    - npm test
+
+backend_tests:
+  image: python:3.12.15-slim-bookworm
+  stage: test
+  dependencies: []
+  script:
+    - cd backend
+    - python -m pip install --only-binary=:all: -r requirements-dev.txt
+    - python -m pytest -q -m 'not integration' --junitxml=pytest-report.xml
+  artifacts:
+    reports:
+      junit: backend/pytest-report.xml
