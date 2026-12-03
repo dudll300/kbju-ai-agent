@@ -36,7 +36,7 @@ backend_tests:
   dependencies: []
   script:
     - cd backend
-    - python -m pip install --only-binary=:all: -r requirements-dev.txt
+    - 'python -m pip install --only-binary=:all: -r requirements-dev.txt'
     - python -m pytest -q -m 'not integration' --junitxml=pytest-report.xml
   artifacts:
     reports:
